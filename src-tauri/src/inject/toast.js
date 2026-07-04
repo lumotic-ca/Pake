@@ -1,11 +1,12 @@
-// Lightweight in-page toast used by Rust `show_toast` (download status, etc).
-// Kept tiny and always loaded so the Rust side can rely on `window.pakeToast`.
+// Lightweight in-page download UI used by Rust (toasts + progress panel).
 document.addEventListener("DOMContentLoaded", () => {
+  const PANEL_ID = "pake-download-panel";
+
   function pakeToast(msg) {
     const m = document.createElement("div");
-    m.innerHTML = msg;
+    m.textContent = msg;
     m.style.cssText =
-      "max-width:60%;min-width: 80px;padding:0 12px;height: 32px;color: rgb(255, 255, 255);line-height: 32px;text-align: center;border-radius: 8px;position: fixed; bottom:24px;right: 28px;z-index: 999999;background: rgba(0, 0, 0,.8);font-size: 13px;";
+      "max-width:min(420px, 70vw);min-width:120px;padding:8px 14px;color:#fff;line-height:1.4;text-align:left;border-radius:8px;position:fixed;bottom:24px;right:28px;z-index:999999;background:rgba(0,0,0,.85);font-size:13px;white-space:pre-wrap;word-break:break-word;";
     document.body.appendChild(m);
     setTimeout(function () {
       const d = 0.5;
@@ -13,10 +14,101 @@ document.addEventListener("DOMContentLoaded", () => {
         "transform " + d + "s ease-in, opacity " + d + "s ease-in";
       m.style.opacity = "0";
       setTimeout(function () {
-        document.body.removeChild(m);
+        if (m.parentNode) {
+          document.body.removeChild(m);
+        }
       }, d * 1000);
-    }, 3000);
+    }, 4500);
+  }
+
+  function ensureDownloadPanel() {
+    let panel = document.getElementById(PANEL_ID);
+    if (panel) {
+      return panel;
+    }
+
+    panel = document.createElement("div");
+    panel.id = PANEL_ID;
+    panel.style.cssText =
+      "position:fixed;bottom:24px;right:28px;z-index:999998;width:min(360px, 80vw);padding:12px 14px;border-radius:10px;background:rgba(20,20,20,.92);color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35);";
+
+    const title = document.createElement("div");
+    title.id = "pake-download-title";
+    title.style.cssText =
+      "font-weight:600;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+
+    const barOuter = document.createElement("div");
+    barOuter.style.cssText =
+      "height:6px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;";
+
+    const barInner = document.createElement("div");
+    barInner.id = "pake-download-bar";
+    barInner.style.cssText =
+      "height:100%;width:0%;background:#4ade80;transition:width .2s ease;";
+
+    const status = document.createElement("div");
+    status.id = "pake-download-status";
+    status.style.cssText = "margin-top:8px;opacity:.85;font-size:12px;";
+
+    barOuter.appendChild(barInner);
+    panel.appendChild(title);
+    panel.appendChild(barOuter);
+    panel.appendChild(status);
+    document.body.appendChild(panel);
+    return panel;
+  }
+
+  function pakeDownloadProgress(filename, percent) {
+    const panel = ensureDownloadPanel();
+    const title = document.getElementById("pake-download-title");
+    const bar = document.getElementById("pake-download-bar");
+    const status = document.getElementById("pake-download-status");
+
+    if (title) {
+      title.textContent = "Downloading: " + (filename || "file");
+    }
+
+    if (bar) {
+      if (percent === null || percent === undefined) {
+        bar.style.width = "35%";
+        bar.style.background =
+          "linear-gradient(90deg, #4ade80 0%, #22c55e 50%, #4ade80 100%)";
+        bar.style.backgroundSize = "200% 100%";
+        bar.style.animation = "pake-download-pulse 1.2s ease-in-out infinite";
+      } else {
+        bar.style.animation = "none";
+        bar.style.background = "#4ade80";
+        bar.style.width = Math.max(0, Math.min(100, percent)) + "%";
+      }
+    }
+
+    if (status) {
+      if (percent === null || percent === undefined) {
+        status.textContent = "Preparing download…";
+      } else {
+        status.textContent = percent + "% complete";
+      }
+    }
+
+    panel.style.display = "block";
+  }
+
+  function pakeDownloadHide() {
+    const panel = document.getElementById(PANEL_ID);
+    if (panel) {
+      panel.style.display = "none";
+    }
+  }
+
+  if (!document.getElementById("pake-download-style")) {
+    const style = document.createElement("style");
+    style.id = "pake-download-style";
+    style.textContent =
+      "@keyframes pake-download-pulse { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }";
+    document.head.appendChild(style);
   }
 
   window.pakeToast = pakeToast;
+  window.pakeDownloadProgress = pakeDownloadProgress;
+  window.pakeDownloadHide = pakeDownloadHide;
 });
