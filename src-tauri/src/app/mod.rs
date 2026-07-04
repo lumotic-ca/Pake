@@ -1,4 +1,5 @@
 pub mod config;
+pub mod download;
 pub mod invoke;
 #[cfg(target_os = "macos")]
 pub mod menu;

@@ -1,7 +1,8 @@
-use crate::util::{
-    check_file_or_append, get_download_message_with_lang, sanitize_download_filename, show_toast,
-    MessageType,
+use crate::app::download::{
+    finish_download_ui, format_saved_path, prompt_save_path, show_download_percent,
+    show_download_result, show_download_started,
 };
+use crate::util::{get_download_message_with_lang, sanitize_download_filename, show_toast, MessageType};
 use std::fs::File;
 use std::io::Write;
 use std::str::FromStr;
@@ -86,21 +87,18 @@ pub struct NotificationParams {
 pub async fn download_file(app: AppHandle, params: DownloadFileParams) -> Result<(), String> {
     let window: WebviewWindow = app.get_webview_window("pake").ok_or("Window not found")?;
 
-    show_toast(
-        &window,
-        &get_download_message_with_lang(MessageType::Start, params.language.clone()),
-    );
+    let filename = sanitize_download_filename(&params.filename);
 
-    let download_dir = app
-        .path()
-        .download_dir()
-        .map_err(|e| format!("Failed to get download dir: {}", e))?;
+    let Some(save_path) = prompt_save_path(&app, &filename) else {
+        return Err("Download cancelled".to_string());
+    };
 
-    let output_path = download_dir.join(sanitize_download_filename(&params.filename));
+    show_download_started(&window, &filename);
 
-    let path_str = output_path.to_str().ok_or("Invalid output path")?;
-
-    let file_path = check_file_or_append(path_str);
+    let file_path = save_path
+        .to_str()
+        .ok_or("Invalid output path")?
+        .to_string();
 
     let client = ClientBuilder::new()
         .build()
@@ -114,8 +112,10 @@ pub async fn download_file(app: AppHandle, params: DownloadFileParams) -> Result
 
     match response {
         Ok(mut res) => {
+            let total = res.content_length().unwrap_or(0);
+            let mut downloaded: u64 = 0;
             let mut file =
-                File::create(file_path).map_err(|e| format!("Failed to create file: {}", e))?;
+                File::create(&file_path).map_err(|e| format!("Failed to create file: {}", e))?;
 
             while let Some(chunk) = res
                 .chunk()
@@ -124,15 +124,23 @@ pub async fn download_file(app: AppHandle, params: DownloadFileParams) -> Result
             {
                 file.write_all(&chunk)
                     .map_err(|e| format!("Failed to write chunk: {}", e))?;
+                downloaded += chunk.len() as u64;
+                if total > 0 {
+                    let percent = ((downloaded * 100) / total) as u8;
+                    show_download_percent(&window, &filename, percent);
+                }
             }
 
-            show_toast(
+            finish_download_ui(&window, true);
+            show_download_result(
                 &window,
-                &get_download_message_with_lang(MessageType::Success, params.language.clone()),
+                MessageType::Success,
+                &format_saved_path(std::path::Path::new(&file_path)),
             );
             Ok(())
         }
         Err(e) => {
+            finish_download_ui(&window, false);
             show_toast(
                 &window,
                 &get_download_message_with_lang(MessageType::Failure, params.language),

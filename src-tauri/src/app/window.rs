@@ -1,8 +1,9 @@
 use crate::app::config::PakeConfig;
-use crate::util::{
-    check_file_or_append, get_data_dir, get_download_message_with_lang, sanitize_download_filename,
-    show_toast, MessageType,
+use crate::app::download::{
+    finish_download_ui_webview, format_saved_path, prompt_save_path,
+    show_download_result_webview, show_download_started_webview,
 };
+use crate::util::{get_data_dir, MessageType};
 use std::{
     path::PathBuf,
     str::FromStr,
@@ -441,54 +442,52 @@ fn build_window(
     }
 
     // Capture webview-initiated downloads (blob:, data:, Content-Disposition,
-    // etc.) and write them to the OS Downloads folder. This is essential for
-    // sites with a strict Content-Security-Policy (e.g. Gemini): their
-    // `connect-src` blocks Tauri's IPC origin, so downloads cannot be routed
-    // through the JS bridge, and downloads triggered from a sandboxed iframe
-    // can't reach the IPC either. Letting the browser download natively and
-    // catching it here is independent of the page CSP and the IPC channel.
+    // etc.). Prompt for save location and show in-app progress.
     {
         let download_handle = app.clone();
-        window_builder = window_builder.on_download(move |_webview, event| match event {
+        window_builder = window_builder.on_download(move |webview, event| match event {
             DownloadEvent::Requested { url, destination } => {
-                match download_handle.path().download_dir() {
-                    Ok(download_dir) => {
-                        let filename = destination
-                            .file_name()
-                            .map(|name| name.to_string_lossy().to_string())
-                            .filter(|name| !name.is_empty())
-                            .or_else(|| {
-                                url.path_segments()
-                                    .and_then(|mut segments| segments.next_back())
-                                    .map(|segment| segment.to_string())
-                                    .filter(|segment| !segment.is_empty())
-                            })
-                            .unwrap_or_else(|| "download".to_string());
+                let filename = destination
+                    .file_name()
+                    .map(|name| name.to_string_lossy().to_string())
+                    .filter(|name| !name.is_empty())
+                    .or_else(|| {
+                        url.path_segments()
+                            .and_then(|mut segments| segments.next_back())
+                            .map(|segment| segment.to_string())
+                            .filter(|segment| !segment.is_empty())
+                    })
+                    .unwrap_or_else(|| "download".to_string());
 
-                        let target = download_dir.join(sanitize_download_filename(&filename));
-                        if let Some(path_str) = target.to_str() {
-                            *destination = PathBuf::from(check_file_or_append(path_str));
-                        }
-                    }
-                    Err(error) => {
-                        eprintln!("[Pake] Failed to resolve download dir: {error}");
-                    }
+                let Some(save_path) = prompt_save_path(&download_handle, &filename) else {
+                    return false;
+                };
+
+                show_download_started_webview(&webview, &filename);
+
+                if let Some(path_str) = save_path.to_str() {
+                    *destination = PathBuf::from(path_str);
                 }
                 true
             }
             DownloadEvent::Finished {
                 url: _,
-                path: _,
+                path,
                 success,
             } => {
-                if let Some(window) = download_handle.get_webview_window("pake") {
-                    let message_type = if success {
-                        MessageType::Success
-                    } else {
-                        MessageType::Failure
-                    };
-                    show_toast(&window, &get_download_message_with_lang(message_type, None));
-                }
+                finish_download_ui_webview(&webview, success);
+
+                let detail = path
+                    .as_ref()
+                    .map(|saved| format_saved_path(saved))
+                    .unwrap_or_default();
+
+                let message_type = if success {
+                    MessageType::Success
+                } else {
+                    MessageType::Failure
+                };
+                show_download_result_webview(&webview, message_type, &detail);
                 true
             }
             _ => true,

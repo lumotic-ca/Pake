@@ -1776,85 +1776,6 @@ class BuilderProvider {
     }
 }
 
-const LOCAL_HOST_SUFFIXES = [
-    '.local',
-    '.lan',
-    '.internal',
-    '.home',
-    '.localdomain',
-];
-const IPV4_ADDRESS_PATTERN = /^(\d{1,3}\.){3}\d{1,3}$/;
-function normalize(value) {
-    return value.trim().toLowerCase();
-}
-function simplify(value) {
-    return normalize(value).replace(/[\s._-]+/g, '');
-}
-function generateDashboardIconSlugs(appName) {
-    const normalizedName = normalize(appName);
-    if (!normalizedName) {
-        return [];
-    }
-    const slugs = new Set([
-        normalizedName,
-        normalizedName.replace(/\s+/g, '-'),
-    ]);
-    return [...slugs].filter(Boolean);
-}
-function isLikelyLocalHostname(hostname) {
-    const normalizedHostname = normalize(hostname);
-    if (!normalizedHostname) {
-        return false;
-    }
-    return (normalizedHostname === 'localhost' ||
-        IPV4_ADDRESS_PATTERN.test(normalizedHostname) ||
-        normalizedHostname.includes(':') ||
-        !normalizedHostname.includes('.') ||
-        LOCAL_HOST_SUFFIXES.some((suffix) => normalizedHostname.endsWith(suffix)));
-}
-function shouldPreferDashboardIcons(url, appName) {
-    if (!appName) {
-        return false;
-    }
-    try {
-        const hostname = new URL(url).hostname.toLowerCase();
-        if (!hostname) {
-            return false;
-        }
-        if (isLikelyLocalHostname(hostname)) {
-            return true;
-        }
-        const parsed = psl.parse(hostname);
-        if (!('domain' in parsed) || !parsed.domain) {
-            return true;
-        }
-        const registrableDomain = parsed.domain.toLowerCase();
-        if (hostname === registrableDomain) {
-            return false;
-        }
-        const subdomain = 'subdomain' in parsed && typeof parsed.subdomain === 'string'
-            ? parsed.subdomain
-            : '';
-        if (!subdomain) {
-            return false;
-        }
-        const productLabel = subdomain.split('.').pop() || '';
-        const rootLabel = registrableDomain.split('.')[0] || '';
-        const normalizedAppName = simplify(appName);
-        return (normalizedAppName.length > 0 &&
-            simplify(productLabel) === normalizedAppName &&
-            simplify(rootLabel) !== normalizedAppName);
-    }
-    catch {
-        return false;
-    }
-}
-function getIconSourcePriority(url, appName) {
-    return shouldPreferDashboardIcons(url, appName)
-        ? ['dashboard', 'domain']
-        : ['domain', 'dashboard'];
-}
-
 const ICO_HEADER_SIZE = 6;
 const ICO_DIR_ENTRY_SIZE = 16;
 const ICO_TYPE_ICON = 1;
@@ -2096,10 +2017,6 @@ const PLATFORM_CONFIG = {
     win: { format: '.ico', sizes: [...WIN_STANDARD_ICO_SIZES] },
     linux: { format: '.png', size: 512 },
     macos: { format: '.icns', sizes: [16, 32, 64, 128, 256, 512, 1024] },
-};
-const API_KEYS = {
-    logoDev: ['pk_JLLMUKGZRpaG5YclhXaTkg', 'pk_Ph745P8mQSeYFfW2Wk039A'],
-    brandfetch: ['1idqvJC0CeFSeyp3Yf7', '1idej-yhU_ThggIHFyG'],
 };
 /**
  * Generates platform-specific icon paths and handles copying for Windows
@@ -2368,51 +2285,8 @@ async function handleIcon(options, url) {
         const result = await processIcon(resolvedPath, options.name || '');
         return result || resolvedPath;
     }
-    // Check for existing local icon before downloading
-    if (options.name) {
-        const localIconPath = generateIconPath(options.name);
-        if (await fsExtra.pathExists(localIconPath)) {
-            logger.info(`✼ Using existing local icon: ${localIconPath}`);
-            return localIconPath;
-        }
-    }
-    // Try favicon from website
-    if (url && options.name) {
-        const faviconPath = await tryGetFavicon(url, options.name);
-        if (faviconPath)
-            return faviconPath;
-    }
-    // Use default icon
+    // Use bundled default icon unless the user provides --icon
     return await getDefaultIcon();
-}
-/**
- * Generates icon service URLs for a domain
- */
-function generateIconServiceUrls(domain) {
-    const logoDevUrls = API_KEYS.logoDev
-        .sort(() => Math.random() - 0.5)
-        .map((token) => `https://img.logo.dev/${domain}?token=${token}&format=png&size=256`);
-    const brandfetchUrls = API_KEYS.brandfetch
-        .sort(() => Math.random() - 0.5)
-        .map((key) => `https://cdn.brandfetch.io/${domain}/w/400/h/400?c=${key}`);
-    return [
-        ...logoDevUrls,
-        ...brandfetchUrls,
-        `https://logo.clearbit.com/${domain}?size=256`,
-        `https://www.google.com/s2/favicons?domain=${domain}&sz=256`,
-        `https://favicon.is/${domain}`,
-        `https://${domain}/favicon.ico`,
-        `https://www.${domain}/favicon.ico`,
-    ];
-}
-/**
- * Generates dashboard-icons URLs for an app name.
- * Uses walkxcode/dashboard-icons as a final fallback for selfhosted apps.
- * Keeps matching conservative to avoid overriding valid site-specific icons.
- */
-function generateDashboardIconUrls(appName) {
-    const baseUrl = 'https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png';
-    return generateDashboardIconSlugs(appName).map((slug) => `${baseUrl}/${slug}.png`);
 }
 function isSupportedIconFormat(extension) {
     return ICON_CONFIG.supportedFormats.includes(extension);
@@ -2450,69 +2324,6 @@ async function detectDownloadedIconExtension(response, arrayBuffer, iconUrl) {
     }
     return null;
 }
-async function resolveIconFromUrl(iconUrl, appName, downloadTimeout) {
-    const iconPath = await downloadIcon(iconUrl, false, downloadTimeout);
-    if (!iconPath) {
-        return null;
-    }
-    const convertedPath = await convertIconFormat(iconPath, appName);
-    if (!convertedPath) {
-        return null;
-    }
-    return await copyWindowsIconIfNeeded(convertedPath, appName);
-}
-async function tryResolveIconSource(source, domain, appName, downloadTimeout) {
-    const iconUrls = source === 'dashboard'
-        ? generateDashboardIconUrls(appName)
-        : generateIconServiceUrls(domain);
-    for (const iconUrl of iconUrls) {
-        try {
-            const resolvedPath = await resolveIconFromUrl(iconUrl, appName, downloadTimeout);
-            if (resolvedPath) {
-                return resolvedPath;
-            }
-        }
-        catch (error) {
-            if (error instanceof Error) {
-                const label = source === 'dashboard' ? 'Dashboard icon' : 'Icon service';
-                logger.debug(`${label} ${iconUrl} failed: ${error.message}`);
-            }
-        }
-    }
-    return null;
-}
-/**
- * Attempts to fetch favicon from website
- */
-async function tryGetFavicon(url, appName) {
-    try {
-        const domain = new URL(url).hostname;
-        const spinner = getSpinner(`Fetching icon from ${domain}...`);
-        const isCI = process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true';
-        const downloadTimeout = isCI
-            ? ICON_CONFIG.downloadTimeout.ci
-            : ICON_CONFIG.downloadTimeout.default;
-        const sourcePriority = getIconSourcePriority(url, appName);
-        for (const source of sourcePriority) {
-            const resolvedIconPath = await tryResolveIconSource(source, domain, appName, downloadTimeout);
-            if (!resolvedIconPath) {
-                continue;
-            }
-            spinner.succeed(chalk.green(source === 'dashboard'
-                ? `Icon found via dashboard-icons for "${appName}"!`
-                : 'Icon fetched and converted successfully!'));
-            return resolvedIconPath;
-        }
-        spinner.warn(`No favicon found for ${domain}. Using default.`);
-        return null;
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            logger.warn(`Failed to fetch favicon: ${error.message}`);
-        }
-        return null;
-    }
-}
 /**
  * Downloads icon from URL
  */
@@ -2520,7 +2331,7 @@ async function downloadIcon(iconUrl, showSpinner = true, customTimeout) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => {
         controller.abort();
-    }, customTimeout || 10000);
+    }, 10000);
     try {
         const response = await fetch(iconUrl, {
             signal: controller.signal,
@@ -2708,7 +2519,7 @@ async function handleOptions(options, url) {
         logger.warn('✼ --no-bundle is only supported on Linux; ignoring it.');
         appOptions.bundle = true;
     }
-    const iconPath = await handleIcon(appOptions, url);
+    const iconPath = await handleIcon(appOptions);
     appOptions.icon = iconPath || '';
     return appOptions;
 }

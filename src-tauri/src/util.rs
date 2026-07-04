@@ -48,7 +48,8 @@ pub fn get_data_dir(app: &AppHandle, package_name: String) -> std::io::Result<Pa
 }
 
 pub fn show_toast(window: &WebviewWindow, message: &str) {
-    let script = format!(r#"pakeToast("{message}");"#);
+    let escaped = serde_json::to_string(message).unwrap_or_else(|_| "\"\"".to_string());
+    let script = format!("pakeToast({escaped});");
     if let Err(error) = window.eval(&script) {
         eprintln!("[Pake] Failed to show toast: {error}");
     }
@@ -67,8 +68,8 @@ pub fn get_download_message_with_lang(
     let default_start_message = "Start downloading~";
     let chinese_start_message = "开始下载中~";
 
-    let default_success_message = "Download successful, saved to download directory~";
-    let chinese_success_message = "下载成功，已保存到下载目录~";
+    let default_success_message = "Download complete~";
+    let chinese_success_message = "下载完成~";
 
     let default_failure_message = "Download failed, please check your network connection~";
     let chinese_failure_message = "下载失败，请检查你的网络连接~";
