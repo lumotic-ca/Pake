@@ -1,6 +1,5 @@
 use crate::util::{
-    check_file_or_append, get_download_message_with_lang, sanitize_download_filename,
-    MessageType,
+    check_file_or_append, get_download_message_with_lang, sanitize_download_filename, MessageType,
 };
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager, Webview, WebviewWindow};
@@ -23,18 +22,12 @@ fn json_string(value: &str) -> String {
 }
 
 pub fn show_download_started(window: &WebviewWindow, filename: &str) {
-    let script = format!(
-        "pakeDownloadProgress({}, null);",
-        json_string(filename)
-    );
+    let script = format!("pakeDownloadProgress({}, null);", json_string(filename));
     eval_js(window, &script);
 }
 
 pub fn show_download_started_webview(webview: &Webview<tauri::Wry>, filename: &str) {
-    let script = format!(
-        "pakeDownloadProgress({}, null);",
-        json_string(filename)
-    );
+    let script = format!("pakeDownloadProgress({}, null);", json_string(filename));
     eval_js_webview(webview, &script);
 }
 
@@ -96,17 +89,12 @@ pub fn prompt_save_path(app: &AppHandle, default_filename: &str) -> Option<PathB
 
     let picked_path: PathBuf = picked.into_path().ok()?;
 
-    let resolved = if picked_path.extension().is_none()
-        && Path::new(&filename).extension().is_some()
-    {
-        picked_path.with_extension(
-            Path::new(&filename)
-                .extension()
-                .unwrap_or_default(),
-        )
-    } else {
-        picked_path
-    };
+    let resolved =
+        if picked_path.extension().is_none() && Path::new(&filename).extension().is_some() {
+            picked_path.with_extension(Path::new(&filename).extension().unwrap_or_default())
+        } else {
+            picked_path
+        };
 
     let path_str = resolved.to_str()?;
     Some(PathBuf::from(check_file_or_append(path_str)))

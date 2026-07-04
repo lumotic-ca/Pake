@@ -1,7 +1,7 @@
 use crate::app::config::PakeConfig;
 use crate::app::download::{
-    finish_download_ui_webview, format_saved_path, prompt_save_path,
-    show_download_result_webview, show_download_started_webview,
+    finish_download_ui_webview, format_saved_path, prompt_save_path, show_download_result_webview,
+    show_download_started_webview,
 };
 use crate::util::{get_data_dir, MessageType};
 use std::{

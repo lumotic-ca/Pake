@@ -2,7 +2,9 @@ use crate::app::download::{
     finish_download_ui, format_saved_path, prompt_save_path, show_download_percent,
     show_download_result, show_download_started,
 };
-use crate::util::{get_download_message_with_lang, sanitize_download_filename, show_toast, MessageType};
+use crate::util::{
+    get_download_message_with_lang, sanitize_download_filename, show_toast, MessageType,
+};
 use std::fs::File;
 use std::io::Write;
 use std::str::FromStr;
@@ -95,10 +97,7 @@ pub async fn download_file(app: AppHandle, params: DownloadFileParams) -> Result
 
     show_download_started(&window, &filename);
 
-    let file_path = save_path
-        .to_str()
-        .ok_or("Invalid output path")?
-        .to_string();
+    let file_path = save_path.to_str().ok_or("Invalid output path")?.to_string();
 
     let client = ClientBuilder::new()
         .build()
