@@ -203,7 +203,7 @@ jobs:
         with:
           name: ${{ inputs.name }}-macOS
           path: ${{ inputs.name }}.dmg
-          retention-days: 3
+          retention-days: 7
 
       - name: Upload DEB (Linux)
         if: runner.os == 'Linux'
@@ -211,7 +211,7 @@ jobs:
         with:
           name: ${{ inputs.name }}-Linux-deb
           path: ${{ inputs.name }}.deb
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: ignore
 
       - name: Upload AppImage (Linux)
@@ -220,7 +220,7 @@ jobs:
         with:
           name: ${{ inputs.name }}-Linux-AppImage
           path: ${{ inputs.name }}.AppImage
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: ignore
 
       - name: Upload RPM (Linux)
@@ -229,7 +229,7 @@ jobs:
         with:
           name: ${{ inputs.name }}-Linux-rpm
           path: ${{ inputs.name }}.rpm
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: ignore
 
       - name: Upload ZST (Linux)
@@ -238,7 +238,7 @@ jobs:
         with:
           name: ${{ inputs.name }}-Linux-zst
           path: ${{ inputs.name }}-*.pkg.tar.zst
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: ignore
 
       - name: Upload MSI (Windows)
@@ -247,7 +247,7 @@ jobs:
         with:
           name: ${{ inputs.name }}-Windows
           path: ${{ inputs.name }}.msi
-          retention-days: 3
+          retention-days: 7
 
       - name: Rust cache store
         uses: actions/cache/save@v4.2.0

@@ -397,7 +397,7 @@ jobs:
         with:
           name: ${{ inputs.title }}-${{ matrix.build }}
           path: output/*/*.*
-          retention-days: 3
+          retention-days: 7
 
       - name: Upload to release (Linux)
         uses: ncipollo/release-action@v1 # cspell:disable-line
