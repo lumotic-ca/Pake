@@ -1,7 +1,7 @@
 use crate::app::config::PakeConfig;
 use crate::app::download::{
-    finish_download_ui_webview, format_saved_path, prompt_save_path, show_download_result_webview,
-    show_download_started_webview,
+    default_download_path, finish_download_ui_webview, format_saved_path,
+    show_download_result_webview, show_download_started_webview,
 };
 use crate::util::{get_data_dir, MessageType};
 use std::{
@@ -459,7 +459,7 @@ fn build_window(
                     })
                     .unwrap_or_else(|| "download".to_string());
 
-                let Some(save_path) = prompt_save_path(&download_handle, &filename) else {
+                let Some(save_path) = default_download_path(&download_handle, &filename) else {
                     return false;
                 };
 

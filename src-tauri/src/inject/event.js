@@ -526,6 +526,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (isSpecialDownload(absoluteUrl)) {
           return;
         }
+
+        // Same-origin downloads must stay on the webview path so session cookies
+        // are included and macOS does not deadlock on a blocking save dialog
+        // inside the native download callback.
+        if (isInternalUrl(absoluteUrl)) {
+          return;
+        }
+
         e.preventDefault();
         e.stopImmediatePropagation();
         const userLanguage = getUserLanguage();
