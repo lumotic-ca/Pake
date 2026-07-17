@@ -1,5 +1,5 @@
 use crate::app::download::{
-    finish_download_ui, format_saved_path, prompt_save_path, show_download_percent,
+    finish_download_ui, format_saved_path, prompt_save_path_async, show_download_percent,
     show_download_result, show_download_started,
 };
 use crate::util::{get_download_message_with_lang, sanitize_download_filename, show_toast, MessageType};
@@ -84,12 +84,14 @@ pub struct NotificationParams {
 }
 
 #[command]
-pub async fn download_file(app: AppHandle, params: DownloadFileParams) -> Result<(), String> {
-    let window: WebviewWindow = app.get_webview_window("pake").ok_or("Window not found")?;
-
+pub async fn download_file(
+    window: WebviewWindow,
+    app: AppHandle,
+    params: DownloadFileParams,
+) -> Result<(), String> {
     let filename = sanitize_download_filename(&params.filename);
 
-    let Some(save_path) = prompt_save_path(&app, &filename) else {
+    let Some(save_path) = prompt_save_path_async(&app, &filename).await else {
         return Err("Download cancelled".to_string());
     };
 

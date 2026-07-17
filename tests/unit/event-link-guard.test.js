@@ -260,6 +260,43 @@ describe("event link guard", () => {
     ]);
   });
 
+  it("lets same-origin file downloads use the native webview path", () => {
+    const context = loadEventHelpers({ withTauri: true });
+    runDomReady(context);
+
+    const anchor = makeAnchor("https://example.com/files/game.zip", "_self");
+    anchor.download = "game.zip";
+    const event = makeClickEvent(anchor);
+    getClickGuard(context)(event);
+
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(context.invokeCalls).toEqual([]);
+  });
+
+  it("routes external file downloads through the IPC downloader", () => {
+    const context = loadEventHelpers({ withTauri: true });
+    runDomReady(context);
+
+    const anchor = makeAnchor("https://cdn.example.org/dist/game.zip", "_self");
+    anchor.download = "game.zip";
+    const event = makeClickEvent(anchor);
+    getClickGuard(context)(event);
+
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(context.invokeCalls).toEqual([
+      [
+        "download_file",
+        {
+          params: {
+            url: "https://cdn.example.org/dist/game.zip",
+            filename: "game.zip",
+            language: "en-US",
+          },
+        },
+      ],
+    ]);
+  });
+
   it("keeps notification display separate from badge increment", async () => {
     const { window, invokeCalls } = loadEventHelpers({ withTauri: true });
 
