@@ -75,14 +75,9 @@ pub fn show_download_result_webview(
 }
 
 fn resolve_picked_save_path(filename: &str, picked_path: PathBuf) -> Option<PathBuf> {
-    let resolved = if picked_path.extension().is_none()
-        && Path::new(filename).extension().is_some()
+    let resolved = if picked_path.extension().is_none() && Path::new(filename).extension().is_some()
     {
-        picked_path.with_extension(
-            Path::new(filename)
-                .extension()
-                .unwrap_or_default(),
-        )
+        picked_path.with_extension(Path::new(filename).extension().unwrap_or_default())
     } else {
         picked_path
     };
@@ -122,10 +117,7 @@ pub fn prompt_save_path(app: &AppHandle, default_filename: &str) -> Option<PathB
 }
 
 /// Non-blocking save dialog for invoke-driven downloads (context menu, etc.).
-pub async fn prompt_save_path_async(
-    app: &AppHandle,
-    default_filename: &str,
-) -> Option<PathBuf> {
+pub async fn prompt_save_path_async(app: &AppHandle, default_filename: &str) -> Option<PathBuf> {
     let filename = sanitize_download_filename(default_filename);
     let download_dir = app.path().download_dir().ok()?;
     let (tx, rx) = tokio::sync::oneshot::channel();
