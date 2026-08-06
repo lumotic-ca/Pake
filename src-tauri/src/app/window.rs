@@ -52,7 +52,7 @@ impl MultiWindowState {
 
     fn next_window_label(&self) -> String {
         let index = self.next_window_index.fetch_add(1, Ordering::Relaxed) + 1;
-        format!("pake-{index}")
+        format!("bake-{index}")
     }
 }
 
@@ -61,7 +61,7 @@ pub fn set_window(
     config: &PakeConfig,
     tauri_config: &Config,
 ) -> tauri::Result<WebviewWindow> {
-    build_window_with_label(app, config, tauri_config, "pake")
+    build_window_with_label(app, config, tauri_config, "bake")
 }
 
 pub fn open_additional_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
@@ -188,7 +188,7 @@ fn build_window(
     let package_name = tauri_config
         .product_name
         .clone()
-        .unwrap_or_else(|| "pake".to_string());
+        .unwrap_or_else(|| "bake".to_string());
     let _data_dir = get_data_dir(app, package_name).map_err(tauri::Error::Io)?;
 
     let window_config = config.windows.first().ok_or_else(|| {
@@ -201,7 +201,7 @@ fn build_window(
     let user_agent = config.user_agent.get();
 
     let config_script = format!(
-        "window.pakeConfig = {}",
+        "window.bakeConfig = {}",
         serde_json::to_string(&window_config).unwrap_or_else(|_| "{}".to_string())
     );
 
@@ -280,16 +280,16 @@ fn build_window(
             ) {
                 Ok(window) => NewWindowResponse::Create { window },
                 Err(error) => {
-                    eprintln!("[Pake] Failed to open requested window: {error}");
+                    eprintln!("[Bake] Failed to open requested window: {error}");
                     NewWindowResponse::Deny
                 }
             }
         });
     }
 
-    // Add initialization scripts. Order matters: pakeConfig must land before
+    // Add initialization scripts. Order matters: bakeConfig must land before
     // any script that reads it (e.g. fullscreen polyfill checks for an opt-out
-    // flag), and toast must register `window.pakeToast` before Rust code
+    // flag), and toast must register `window.bakeToast` before Rust code
     // calls show_toast().
     window_builder = window_builder.initialization_script(&config_script);
 

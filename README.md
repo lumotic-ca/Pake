@@ -2,19 +2,16 @@
 <p align="center">
     <img src=https://gw.alipayobjects.com/zos/k/fa/logo-modified.png width=138/>
 </p>
-<h1 align="center">Pake</h1>
+<h1 align="center">Bake Engine</h1>
 <p align="center"><strong>Turn any webpage into a desktop app with one command, supports macOS, Windows, and Linux</strong></p>
+<p align="center">A fork of <a href="https://github.com/tw93/Pake">Pake</a> by <a href="https://github.com/tw93">tw93</a></p>
 <div align="center">
-    <a href="https://twitter.com/HiTw93" target="_blank">
-    <img alt="twitter" src="https://img.shields.io/badge/follow-Tw93-red?style=flat-square&logo=Twitter"></a>
-    <a href="https://t.me/+9f9gf4ZrFSQ2OWVl" target="_blank">
-    <img alt="telegram" src="https://img.shields.io/badge/chat-telegram-blueviolet?style=flat-square&logo=Telegram"></a>
-    <a href="https://github.com/tw93/Pake/releases" target="_blank">
-    <img alt="GitHub downloads" src="https://img.shields.io/github/downloads/tw93/Pake/total.svg?style=flat-square"></a>
-    <a href="https://github.com/tw93/Pake/commits" target="_blank">
-    <img alt="GitHub commit" src="https://img.shields.io/github/commit-activity/m/tw93/Pake?style=flat-square"></a>
-    <a href="https://github.com/tw93/Pake/issues?q=is%3Aissue+is%3Aclosed" target="_blank">
-    <img alt="GitHub closed issues" src="https://img.shields.io/github/issues-closed/tw93/Pake.svg?style=flat-square"></a>
+    <a href="https://github.com/lumotic-ca/bake-engine/releases" target="_blank">
+    <img alt="GitHub downloads" src="https://img.shields.io/github/downloads/lumotic-ca/bake-engine/total.svg?style=flat-square"></a>
+    <a href="https://github.com/lumotic-ca/bake-engine/commits" target="_blank">
+    <img alt="GitHub commit" src="https://img.shields.io/github/commit-activity/m/lumotic-ca/bake-engine?style=flat-square"></a>
+    <a href="https://github.com/lumotic-ca/bake-engine/issues?q=is%3Aissue+is%3Aclosed" target="_blank">
+    <img alt="GitHub closed issues" src="https://img.shields.io/github/issues-closed/lumotic-ca/bake-engine.svg?style=flat-square"></a>
 </div>
 
 ## Features
@@ -32,6 +29,8 @@
 - **Troubleshooting**: Check [FAQ](docs/faq.md) for common issues and solutions
 
 ## Popular Packages
+
+Demo packages below are from the upstream [Pake](https://github.com/tw93/Pake) project releases.
 
 <table>
     <tr>
@@ -133,7 +132,7 @@
 </table>
 
 <details>
-<summary>🏂 You can download more applications from <a href="https://github.com/tw93/Pake/releases">Releases</a>. <b>Click here to expand the shortcuts reference!</b></summary>
+<summary>🏂 You can download more applications from upstream <a href="https://github.com/tw93/Pake/releases">Pake Releases</a>. <b>Click here to expand the shortcuts reference!</b></summary>
 
 <br/>
 
@@ -160,17 +159,17 @@ In addition, double-click the title bar to switch to full-screen mode. For Mac u
 
 ## Command-Line Packaging
 
-![Pake](https://raw.githubusercontent.com/tw93/static/main/pake/pake1.gif)
+![Bake](https://raw.githubusercontent.com/tw93/static/main/pake/pake1.gif)
 
 ```bash
-# Install Pake CLI
-pnpm install -g pake-cli
+# Install Bake CLI (bake-cli package)
+pnpm install -g bake-cli
 
 # Basic usage - automatically fetches website icon
-pake https://github.com --name GitHub
+bake https://github.com --name GitHub
 
 # Advanced usage with custom options
-pake https://weekly.tw93.fun --name Weekly --icon https://cdn.tw93.fun/pake/weekly.icns --width 1200 --height 800 --hide-title-bar
+bake https://weekly.tw93.fun --name Weekly --icon https://cdn.tw93.fun/pake/weekly.icns --width 1200 --height 800 --hide-title-bar
 ```
 
 First-time packaging requires environment setup and may be slower, subsequent builds are fast. For complete parameter documentation, see [CLI Usage Guide](docs/cli-usage.md). Don't want to use CLI? Try [GitHub Actions Online Building](docs/github-actions-usage.md).
@@ -194,7 +193,7 @@ For style customization, feature enhancement, container communication and other 
 
 ## Developers
 
-Pake's development can not be without these Hackers. They contributed a lot of capabilities for Pake. Also, welcome to follow them! ❤️
+Bake Engine's development builds on the original Pake contributors. Welcome to follow them and contribute here! ❤️
 
 <a href="https://github.com/tw93/Pake/graphs/contributors">
   <img src="./CONTRIBUTORS.svg?v=2" alt="Contributors" width="1000" />
@@ -202,16 +201,13 @@ Pake's development can not be without these Hackers. They contributed a lot of c
 
 ## Support
 
-- The most direct way to support me is getting [Mole for Mac](https://mole.fit), my paid Mac cleanup app.
-- If Pake helped you, give it a star, [share it](https://twitter.com/intent/tweet?url=https://github.com/tw93/Pake&text=Pake%20-%20Turn%20any%20webpage%20into%20a%20desktop%20app%20with%20one%20command.%20Nearly%2020x%20smaller%20than%20Electron%20packages,%20supports%20macOS%20Windows%20Linux), or open an issue or PR.
-- I have two cats, TangYuan and Coke. If you think Pake delights your life, you can feed them <a href="https://cats.tw93.fun?name=Pake" target="_blank">canned food 🥩</a>.
+- If Bake Engine helped you, give this repo a star, [share it](https://twitter.com/intent/tweet?url=https://github.com/lumotic-ca/bake-engine&text=Bake%20Engine%20-%20Turn%20any%20webpage%20into%20a%20desktop%20app%20with%20one%20command.%20Nearly%2020x%20smaller%20than%20Electron%20packages,%20supports%20macOS%20Windows%20Linux), or open an issue or PR.
+- To support the original author of Pake, see [tw93/Pake](https://github.com/tw93/Pake).
 
-<details>
-<summary>These lovely people already did 🐱</summary>
-<br/>
-<a href="https://cats.tw93.fun?name=Pake"><img src="https://cdn.jsdelivr.net/gh/tw93/sponsors@main/assets/sponsors.svg" width="1000" loading="lazy" /></a>
-</details>
+## Credits
+
+Bake Engine is based on [Pake](https://github.com/tw93/Pake) by [tw93](https://github.com/tw93). Thanks to the original author and contributors.
 
 ## License
 
-Pake is open source under GPL-3.0, see [LICENSE](./LICENSE) and [Pake Output Exception](./LICENSE-EXCEPTION); apps you build with Pake are entirely yours to use and distribute. If you fork Pake into your own product, to avoid confusion please give it a different name and credit Pake as the source.
+Bake Engine is open source under GPL-3.0, see [LICENSE](./LICENSE) and [Pake Output Exception](./LICENSE-EXCEPTION); apps you build with Bake are entirely yours to use and distribute. If you fork Bake Engine into your own product, to avoid confusion please give it a different name and credit Bake Engine (and upstream Pake) as the source.

@@ -49,7 +49,7 @@ function matchesAuthUrl(url, baseUrl = window.location.href) {
       enterprisePathPatterns.some((pattern) => pattern.test(pathname));
 
     if (isMatch) {
-      console.log("[Pake] OAuth URL detected:", url);
+      console.log("[Bake] OAuth URL detected:", url);
     }
 
     return isMatch;

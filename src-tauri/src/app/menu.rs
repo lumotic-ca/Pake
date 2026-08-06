@@ -219,7 +219,7 @@ fn window_menu(app: &AppHandle<Wry>) -> tauri::Result<Submenu<Wry>> {
 
 fn help_menu(app: &AppHandle<Wry>, title: &str) -> tauri::Result<Submenu<Wry>> {
     let help_menu = Submenu::new(app, "Help", true)?;
-    let github_item = MenuItem::with_id(app, "pake_github_link", title, true, None::<&str>)?;
+    let github_item = MenuItem::with_id(app, "bake_github_link", title, true, None::<&str>)?;
     help_menu.append(&github_item)?;
     Ok(help_menu)
 }
@@ -229,19 +229,19 @@ pub fn handle_menu_click(app_handle: &AppHandle, id: &str) {
         "new_window" => {
             open_additional_window_safe(app_handle);
         }
-        "pake_github_link" => {
+        "bake_github_link" => {
             let _ = app_handle
                 .opener()
                 .open_url("https://github.com/tw93/Pake", None::<&str>);
         }
         "reload" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 let _ = window.eval("window.location.reload()");
             }
         }
         "toggle_devtools" => {
             #[cfg(debug_assertions)] // Only allow in debug builds
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 if window.is_devtools_open() {
                     window.close_devtools();
                 } else {
@@ -250,69 +250,69 @@ pub fn handle_menu_click(app_handle: &AppHandle, id: &str) {
             }
         }
         "zoom_in" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 let _ = window.eval("zoomIn()");
             }
         }
         "zoom_out" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 let _ = window.eval("zoomOut()");
             }
         }
         "zoom_reset" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 let _ = window.eval("setZoom('100%')");
             }
         }
         "go_back" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 let _ = window.eval("window.history.back()");
             }
         }
         "go_forward" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 let _ = window.eval("window.history.forward()");
             }
         }
         "go_home" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
-                let _ = window.eval("window.location.href = window.pakeConfig.url");
+            if let Some(window) = app_handle.get_webview_window("bake") {
+                let _ = window.eval("window.location.href = window.bakeConfig.url");
             }
         }
         "copy_url" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 let _ = window.eval("navigator.clipboard.writeText(window.location.href)");
             }
         }
         "paste_and_match_style" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 let _ = window.eval("triggerPasteAsPlainText()");
             }
         }
         "find" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
-                let _ = window.eval("window.pakeFind?.open()");
+            if let Some(window) = app_handle.get_webview_window("bake") {
+                let _ = window.eval("window.bakeFind?.open()");
             }
         }
         "find_next" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
-                let _ = window.eval("window.pakeFind?.next()");
+            if let Some(window) = app_handle.get_webview_window("bake") {
+                let _ = window.eval("window.bakeFind?.next()");
             }
         }
         "find_previous" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
-                let _ = window.eval("window.pakeFind?.previous()");
+            if let Some(window) = app_handle.get_webview_window("bake") {
+                let _ = window.eval("window.bakeFind?.previous()");
             }
         }
         "clear_cache_restart" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 if window.clear_all_browsing_data().is_ok() {
                     app_handle.restart();
                 }
             }
         }
         "always_on_top" => {
-            if let Some(window) = app_handle.get_webview_window("pake") {
+            if let Some(window) = app_handle.get_webview_window("bake") {
                 let is_on_top = window.is_always_on_top().unwrap_or(false);
                 let _ = window.set_always_on_top(!is_on_top);
             }

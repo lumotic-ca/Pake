@@ -176,7 +176,7 @@ async function mergeLinuxConfig(
   delete linuxBundle.deb.files;
 
   const linuxName = generateLinuxPackageName(name);
-  const desktopFileName = `com.pake.${linuxName}.desktop`;
+  const desktopFileName = `com.bake.${linuxName}.desktop`;
   const desktopContent = buildLinuxDesktopContent(
     name,
     options.title,

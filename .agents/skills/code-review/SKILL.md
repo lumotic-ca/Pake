@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Pake project adapter for Waza check/code-review. Use for TypeScript CLI, Rust/Tauri, release artifact, and CI review.
+description: Bake Engine project adapter for Waza check/code-review (based on Pake). Use for TypeScript CLI, Rust/Tauri, release artifact, and CI review.
 version: 1.2.0
 allowed-tools:
   - Bash
@@ -10,16 +10,16 @@ allowed-tools:
 disable-model-invocation: true
 ---
 
-# Pake Code Review Adapter
+# Bake Engine Code Review Adapter
 
-Use Waza `/check` for the generic review method. This adapter adds Pake-specific commands, hard stops, and artifact rules.
+Use Waza `/check` for the generic review method. This adapter adds Bake Engine-specific commands, hard stops, and artifact rules.
 
-## Pake-Specific Hard Stops
+## Bake Engine-Specific Hard Stops
 
 - [ ] Changes under `bin/` rebuild and commit `dist/cli.js` with `pnpm run cli:build`.
 - [ ] Changes to package metadata embedded by Rollup (`package.json` name/version/repository/bin/scripts/exports) rebuild and commit `dist/cli.js`.
 - [ ] Release version bumps keep `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json` in sync.
-- [ ] npm release workflow changes preserve Trusted Publishing: `.github/workflows/npm-publish.yml`, `id-token: write`, canonical `git+https://github.com/tw93/Pake.git`, and `scripts/check-release-version.mjs`.
+- [ ] If npm Trusted Publishing is reintroduced, preserve `.github/workflows/npm-publish.yml`, `id-token: write`, canonical `git+https://github.com/lumotic-ca/bake-engine.git`, and `scripts/check-release-version.mjs`.
 - [ ] Release/status changes keep npm registry, GitHub Release/assets, workflow run state, and issue closeout as separate truth surfaces.
 - [ ] `workflow_dispatch` release logic does not infer the release tag from `headBranch`, run title, or compare UI; use an explicit tag/ref and verify the package `gitHead`.
 - [ ] No new `tauriConf: any` or other untyped config objects; use `PakeTauriConfig`.

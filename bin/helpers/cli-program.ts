@@ -6,11 +6,12 @@ import { validateNumberInput, validateUrlInput } from '../utils/validate';
 
 export function getCliProgram() {
   const { green, yellow } = chalk;
-  const logo = `${chalk.green(' ____       _')}
-${green('|  _ \\ __ _| | _____')}
-${green('| |_) / _` | |/ / _ \\')}
-${green('|  __/ (_| |   <  __/')}  ${yellow('https://github.com/tw93/pake')}
-${green('|_|   \\__,_|_|\\_\\___|  can turn any webpage into a desktop app with Rust.')}
+  const logo = `${chalk.green(' ____        _')}
+${green('| __ )  __ _| | _____')}
+${green('|  _ \\ / _` | |/ / _ \\')}
+${green('| |_) | (_| |   <  __/')}  ${yellow('https://github.com/lumotic-ca/bake-engine')}
+${green('|____/ \\__,_|_|\\_\\___|  bake any webpage into a desktop app with Rust.')}
+${yellow('Based on Pake by tw93 — https://github.com/tw93/Pake')}
 `;
 
   return program

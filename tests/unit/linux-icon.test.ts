@@ -44,7 +44,7 @@ async function importLinuxIconModule() {
 function makeOptions(icon: string): PakeAppOptions {
   return {
     ...DEFAULT_PAKE_OPTIONS,
-    identifier: 'com.pake.test',
+    identifier: 'com.bake.test',
     name: 'Linux App',
     icon,
   };

@@ -1,10 +1,10 @@
-# AGENTS.md - Pake Project Knowledge Base
+# AGENTS.md - Bake Engine Knowledge Base
 
 > Project-specific Rust + Tauri rules: `.claude/rules/rust.md`. Release runbook: `.claude/skills/release/SKILL.md` (run `/release`).
 
 ## Project Identity
 
-**Pake** - Turn any webpage into a lightweight desktop app with one command.
+**Bake Engine** - Turn any webpage into a lightweight desktop app with one command. Based on [Pake](https://github.com/tw93/Pake) by [tw93](https://github.com/tw93).
 
 - **Purpose**: Package any website into a ~5MB desktop app (20x smaller than Electron)
 - **Stack**: Tauri v2 (Rust) + TypeScript CLI
@@ -14,7 +14,7 @@
 ## Repository Structure
 
 ```
-Pake/
+bake-engine/
 ├── bin/                   # CLI source code (TypeScript)
 │   └── cli.ts            # Main CLI entry (Commander.js)
 ├── src-tauri/             # Tauri Rust application
@@ -135,7 +135,7 @@ Four files must be updated in sync for every release:
 | --------------------------- | ---------------------------- |
 | `package.json`              | `"version"`                  |
 | `src-tauri/Cargo.toml`      | `version` under `[package]`  |
-| `src-tauri/Cargo.lock`      | `version` for package `pake` |
+| `src-tauri/Cargo.lock`      | `version` for package `bake` |
 | `src-tauri/tauri.conf.json` | `"version"`                  |
 
 Tag format: `V0.x.x` (uppercase V). Current version: check `package.json`.
@@ -152,14 +152,11 @@ Pushing a `V*` tag triggers `.github/workflows/release.yml`:
 
 The workflow can also be triggered manually via `workflow_dispatch` with options to build popular apps or publish Docker independently.
 
-Pushing the same `V*` tag also triggers `.github/workflows/npm-publish.yml`, which publishes `pake-cli` to npm through Trusted Publishing. Configure the npm package's Trusted Publisher as GitHub Actions, `tw93/Pake`, workflow file `npm-publish.yml`, with no environment. Local `npm publish` is only a fallback when CI or npm registry state blocks the trusted path.
-
-Before treating an npm release as shipped, verify both `gh workflow list --all | grep "Publish npm Package"` and `npm view pake-cli@X.Y.Z version`. Prefer `npm view pake-cli@X.Y.Z version gitHead dist.tarball --json` so the published package can be tied back to the intended commit. Do not reply to or close GitHub issues as released until the public registry returns the expected version.
+Bake Engine is consumed by Bāke Studio and is not published to the public npm `bake-cli` package. The upstream npm publish workflow was removed from this fork. Local/dev installs still use the `bake` binary from this repo (`pnpm run cli:build` / `node dist/cli.js`, or a local `bake-cli` package link).
 
 For release follow-through, keep these boundaries explicit:
 
 - `workflow_dispatch` runs on a branch unless a tag ref or input is supplied. Do not infer a release tag from the branch name, run title, or compare UI.
-- For CLI/npm issue closeout, the npm registry is the decisive public surface. GitHub app release assets and quality workflows should still be reported, but they are separate surfaces.
 - For app-release claims, inspect the GitHub Release directly with `gh release view <tag> --json assets` and check asset count/state instead of trusting source state or workflow names alone.
 - If CI pushes an automatic `chore: update contributors [skip ci]` commit after release, fast-forward local `main`; do not move an already pushed release tag to include it.
 
@@ -167,7 +164,7 @@ For release follow-through, keep these boundaries explicit:
 
 ### Network Mirror Behavior
 
-Pake uses official npm and Rust sources by default. CN mirrors are explicit opt-in only:
+Bake Engine uses official npm and Rust sources by default. CN mirrors are explicit opt-in only:
 
 - Set `PAKE_USE_CN_MIRROR=1` only when the user or CI environment intentionally wants npmmirror/rsProxy.
 - Do not reintroduce automatic China-domain mirror switching.
@@ -178,13 +175,13 @@ Pake uses official npm and Rust sources by default. CN mirrors are explicit opt-
 
 ```bash
 # Install CLI
-pnpm install -g pake-cli
+pnpm install -g bake-cli
 
 # Basic usage
-pake https://github.com --name GitHub
+bake https://github.com --name GitHub
 
 # Advanced usage
-pake https://weekly.tw93.fun --name Weekly --width 1200 --height 800
+bake https://weekly.tw93.fun --name Weekly --width 1200 --height 800
 ```
 
 ## Troubleshooting

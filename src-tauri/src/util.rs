@@ -49,9 +49,9 @@ pub fn get_data_dir(app: &AppHandle, package_name: String) -> std::io::Result<Pa
 
 pub fn show_toast(window: &WebviewWindow, message: &str) {
     let escaped = serde_json::to_string(message).unwrap_or_else(|_| "\"\"".to_string());
-    let script = format!("pakeToast({escaped});");
+    let script = format!("bakeToast({escaped});");
     if let Err(error) = window.eval(&script) {
-        eprintln!("[Pake] Failed to show toast: {error}");
+        eprintln!("[Bake] Failed to show toast: {error}");
     }
 }
 

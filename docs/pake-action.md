@@ -1,14 +1,16 @@
-# Pake Action
+# Bake Action
+
+> Bake Engine is based on [Pake](https://github.com/tw93/Pake) by [tw93](https://github.com/tw93). The upstream action is also available as `tw93/Pake@v3`.
 
 Transform any webpage into a lightweight desktop app with a single GitHub Actions step.
 
-> This guide shows how to use Pake as a GitHub Action in your own projects. For using our project's built-in GitHub Actions workflow, see [GitHub Actions Usage](github-actions-usage.md).
+> This guide shows how to use Bake as a GitHub Action in your own projects. For using our project's built-in GitHub Actions workflow, see [GitHub Actions Usage](github-actions-usage.md).
 
 ## Quick Start
 
 ```yaml
-- name: Build Pake App
-  uses: tw93/Pake@v3
+- name: Build Bake App
+  uses: lumotic-ca/bake-engine@main
   with:
     url: "https://example.com"
     name: "MyApp"
@@ -45,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: tw93/Pake@v3
+      - uses: lumotic-ca/bake-engine@main
         with:
           url: "https://weekly.tw93.fun"
           name: "WeeklyApp"
@@ -54,7 +56,7 @@ jobs:
 ### With Custom Icon
 
 ```yaml
-- uses: tw93/Pake@v3
+- uses: lumotic-ca/bake-engine@main
   with:
     url: "https://example.com"
     name: "MyApp"
@@ -74,7 +76,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: tw93/Pake@v3
+      - uses: lumotic-ca/bake-engine@main
         with:
           url: "https://example.com"
           name: "CrossPlatformApp"
@@ -82,8 +84,8 @@ jobs:
 
 ## How It Works
 
-1. **Auto Setup**: Installs Rust, Node.js dependencies, builds Pake CLI
-2. **Build App**: Runs `pake` command with your parameters
+1. **Auto Setup**: Installs Rust, Node.js dependencies, builds Bake CLI
+2. **Build App**: Runs `bake` command with your parameters
 3. **Package Output**: Finds and moves the generated package to output directory
 
 ## Supported Platforms
@@ -96,6 +98,6 @@ Use GitHub's matrix strategy to build for multiple platforms simultaneously.
 
 ## Related Documentation
 
-- [GitHub Actions Usage](github-actions-usage.md) - Using Pake's built-in workflow
+- [GitHub Actions Usage](github-actions-usage.md) - Using Bake Engine's built-in workflow
 - [CLI Usage](cli-usage.md) - Command-line interface reference
 - [Advanced Usage](advanced-usage.md) - Customization options

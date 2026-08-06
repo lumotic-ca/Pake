@@ -297,25 +297,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const tauri = window.__TAURI__;
   const appWindow = tauri.window.getCurrentWindow();
   const invoke = tauri.core.invoke;
-  const pakeConfig = window["pakeConfig"] || {};
-  const forceInternalNavigation = pakeConfig.force_internal_navigation === true;
-  const internalUrlRegex = pakeConfig.internal_url_regex || "";
+  const bakeConfig = window["bakeConfig"] || {};
+  const forceInternalNavigation = bakeConfig.force_internal_navigation === true;
+  const internalUrlRegex = bakeConfig.internal_url_regex || "";
   let internalUrlPattern = null;
   if (internalUrlRegex) {
     try {
       internalUrlPattern = new RegExp(internalUrlRegex);
     } catch (e) {
-      console.error("[Pake] Invalid internal_url_regex pattern:", e);
+      console.error("[Bake] Invalid internal_url_regex pattern:", e);
     }
   }
 
-  if (!document.getElementById("pake-top-dom")) {
+  if (!document.getElementById("bake-top-dom")) {
     const topDom = document.createElement("div");
-    topDom.id = "pake-top-dom";
+    topDom.id = "bake-top-dom";
     document.body.appendChild(topDom);
   }
 
-  const domEl = document.getElementById("pake-top-dom");
+  const domEl = document.getElementById("bake-top-dom");
 
   domEl.addEventListener("touchstart", () => {
     appWindow.startDragging();
@@ -334,7 +334,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  if (window["pakeConfig"]?.disabled_web_shortcuts !== true) {
+  if (window["bakeConfig"]?.disabled_web_shortcuts !== true) {
     document.addEventListener("keyup", (event) => {
       if (/windows|linux/i.test(navigator.userAgent) && event.ctrlKey) {
         handleShortcut(event);
@@ -426,7 +426,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         return internalUrlPattern.test(url);
       } catch (e) {
-        console.error("[Pake] Error testing internal_url_regex:", e);
+        console.error("[Bake] Error testing internal_url_regex:", e);
         // Fall back to domain check on error
         return isSameDomain(url);
       }
@@ -457,11 +457,11 @@ document.addEventListener("DOMContentLoaded", () => {
       // navigate in place so the SSO redirect chain and callback stay in the
       // webview instead of falling through to the system browser.
       if (window.isAuthLink(absoluteUrl)) {
-        console.log("[Pake] Handling OAuth navigation in-app:", absoluteUrl);
+        console.log("[Bake] Handling OAuth navigation in-app:", absoluteUrl);
         e.preventDefault();
         e.stopImmediatePropagation();
 
-        if (window.pakeConfig?.new_window) {
+        if (window.bakeConfig?.new_window) {
           openAuthNavigation(
             originalWindowOpen,
             absoluteUrl,
@@ -489,7 +489,7 @@ document.addEventListener("DOMContentLoaded", () => {
           // window; without it, deferring to the native handler sends the
           // _blank target to the system browser and strands SSO callbacks.
           // Navigate in place so internal links stay inside the webview.
-          if (!window.pakeConfig?.new_window) {
+          if (!window.bakeConfig?.new_window) {
             e.preventDefault();
             e.stopImmediatePropagation();
             window.location.href = absoluteUrl;
@@ -608,7 +608,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // With --new-window the native handler opens an in-app window; without it,
       // originalWindowOpen would route the internal target to the system browser
       // and strand SSO callbacks, so navigate in place instead.
-      if (!window.pakeConfig?.new_window) {
+      if (!window.bakeConfig?.new_window) {
         window.location.href = absoluteUrl;
         return window;
       }
@@ -689,7 +689,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Menu configuration constants
   const MENU_CONFIG = {
-    id: "pake-context-menu",
+    id: "bake-context-menu",
     minWidth: "120px", // Compact width for better UX
     borderRadius: "6px", // Slightly more rounded for modern look
     fontSize: "13px",
@@ -976,7 +976,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-// Bridge the Web Notification + Web Badging APIs to Pake's Rust commands so
+// Bridge the Web Notification + Web Badging APIs to Bake's Rust commands so
 // pages running inside the webview can drive the macOS dock badge (and
 // taskbar badge on Linux/Windows). Installs synchronously instead of waiting
 // for DOMContentLoaded so feature-detection on Notification/setAppBadge
@@ -1116,8 +1116,8 @@ function setDefaultZoom() {
   const htmlZoom = window.localStorage.getItem("htmlZoom");
   if (htmlZoom) {
     setZoom(htmlZoom);
-  } else if (window.pakeConfig?.zoom && window.pakeConfig.zoom !== 100) {
-    setZoom(`${window.pakeConfig.zoom}%`);
+  } else if (window.bakeConfig?.zoom && window.bakeConfig.zoom !== 100) {
+    setZoom(`${window.bakeConfig.zoom}%`);
   }
 }
 

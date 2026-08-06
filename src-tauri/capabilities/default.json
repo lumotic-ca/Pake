@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "pake-capability",
-  "description": "Capability for the pake app.",
-  "webviews": ["pake", "pake-*"],
+  "identifier": "bake-capability",
+  "description": "Capability for the bake app.",
+  "webviews": ["bake", "bake-*"],
   "remote": {
     "urls": ["https://*.*"]
   },

@@ -177,7 +177,7 @@ pub fn run_app() {
             move |app, _args, _cwd| {
                 if multi_window {
                     open_additional_window_safe(app);
-                } else if let Some(window) = app.get_webview_window("pake") {
+                } else if let Some(window) = app.get_webview_window("bake") {
                     let _ = window.unminimize();
                     let _ = window.show();
                     let _ = window.set_focus();
@@ -255,7 +255,7 @@ pub fn run_app() {
         })
         .on_window_event(move |_window, _event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = _event {
-                if hide_on_close && _window.label() == "pake" {
+                if hide_on_close && _window.label() == "bake" {
                     // Hide window when hide_on_close is enabled (regardless of tray status)
                     let window = _window.clone();
                     tauri::async_runtime::spawn(async move {
@@ -287,7 +287,7 @@ pub fn run_app() {
         })
         .build(tauri::generate_context!())
         .unwrap_or_else(|error| {
-            eprintln!("[Pake] Fatal error while building Tauri application: {error}");
+            eprintln!("[Bake] Fatal error while building Tauri application: {error}");
             std::process::exit(1);
         })
         .run(|_app, _event| {
@@ -299,7 +299,7 @@ pub fn run_app() {
             } = _event
             {
                 if !has_visible_windows {
-                    if let Some(window) = _app.get_webview_window("pake") {
+                    if let Some(window) = _app.get_webview_window("bake") {
                         let _ = window.show();
                         let _ = window.set_focus();
                     }

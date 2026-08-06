@@ -7,13 +7,13 @@ use tauri_plugin_dialog::DialogExt;
 
 fn eval_js(window: &WebviewWindow, script: &str) {
     if let Err(error) = window.eval(script) {
-        eprintln!("[Pake] Failed to run download UI script: {error}");
+        eprintln!("[Bake] Failed to run download UI script: {error}");
     }
 }
 
 fn eval_js_webview(webview: &Webview<tauri::Wry>, script: &str) {
     if let Err(error) = webview.eval(script) {
-        eprintln!("[Pake] Failed to run download UI script: {error}");
+        eprintln!("[Bake] Failed to run download UI script: {error}");
     }
 }
 
@@ -22,18 +22,18 @@ fn json_string(value: &str) -> String {
 }
 
 pub fn show_download_started(window: &WebviewWindow, filename: &str) {
-    let script = format!("pakeDownloadProgress({}, null);", json_string(filename));
+    let script = format!("bakeDownloadProgress({}, null);", json_string(filename));
     eval_js(window, &script);
 }
 
 pub fn show_download_started_webview(webview: &Webview<tauri::Wry>, filename: &str) {
-    let script = format!("pakeDownloadProgress({}, null);", json_string(filename));
+    let script = format!("bakeDownloadProgress({}, null);", json_string(filename));
     eval_js_webview(webview, &script);
 }
 
 pub fn show_download_percent(window: &WebviewWindow, filename: &str, percent: u8) {
     let script = format!(
-        "pakeDownloadProgress({}, {});",
+        "bakeDownloadProgress({}, {});",
         json_string(filename),
         percent.min(100)
     );
@@ -41,11 +41,11 @@ pub fn show_download_percent(window: &WebviewWindow, filename: &str, percent: u8
 }
 
 pub fn finish_download_ui(window: &WebviewWindow, success: bool) {
-    eval_js(window, &format!("pakeDownloadHide({success});"));
+    eval_js(window, &format!("bakeDownloadHide({success});"));
 }
 
 pub fn finish_download_ui_webview(webview: &Webview<tauri::Wry>, success: bool) {
-    eval_js_webview(webview, &format!("pakeDownloadHide({success});"));
+    eval_js_webview(webview, &format!("bakeDownloadHide({success});"));
 }
 
 pub fn show_download_result(window: &WebviewWindow, message_type: MessageType, detail: &str) {
@@ -55,7 +55,7 @@ pub fn show_download_result(window: &WebviewWindow, message_type: MessageType, d
     } else {
         format!("{base}\n{detail}")
     };
-    let script = format!("pakeToast({});", json_string(&message));
+    let script = format!("bakeToast({});", json_string(&message));
     eval_js(window, &script);
 }
 
@@ -70,7 +70,7 @@ pub fn show_download_result_webview(
     } else {
         format!("{base}\n{detail}")
     };
-    let script = format!("pakeToast({});", json_string(&message));
+    let script = format!("bakeToast({});", json_string(&message));
     eval_js_webview(webview, &script);
 }
 

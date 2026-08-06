@@ -6,7 +6,7 @@ import type { PakeAppOptions } from '../../bin/types';
 function makeOptions(overrides: Partial<PakeAppOptions> = {}): PakeAppOptions {
   return {
     ...DEFAULT_PAKE_OPTIONS,
-    identifier: 'com.pake.test',
+    identifier: 'com.bake.test',
     ...overrides,
   };
 }

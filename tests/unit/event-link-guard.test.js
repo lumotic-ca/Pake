@@ -80,7 +80,7 @@ function loadEventHelpers({
       open: () => ({}),
       isAuthLink: () => false,
       isAuthPopup: () => false,
-      pakeConfig: {},
+      bakeConfig: {},
     },
     document: {
       addEventListener: registerListener,
@@ -212,7 +212,7 @@ describe("event link guard", () => {
 
   it("navigates target blank auth links in-place when new-window is disabled", () => {
     const context = loadEventHelpers({ withTauri: true });
-    context.window.pakeConfig = { new_window: false };
+    context.window.bakeConfig = { new_window: false };
     context.window.isAuthLink = (url) => url.includes("okta.com");
     runDomReady(context);
 
@@ -228,7 +228,7 @@ describe("event link guard", () => {
 
   it("navigates target blank internal links in-place when new-window is disabled", () => {
     const context = loadEventHelpers({ withTauri: true });
-    context.window.pakeConfig = {
+    context.window.bakeConfig = {
       new_window: false,
       internal_url_regex: "^https://app\\.example\\.com",
     };

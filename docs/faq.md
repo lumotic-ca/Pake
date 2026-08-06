@@ -2,7 +2,7 @@
 
 <h4 align="right"><strong>English</strong> | <a href="faq_CN.md">简体中文</a></h4>
 
-Common issues and solutions when using Pake.
+Common issues and solutions when using Bake.
 
 ## Table of Contents
 
@@ -32,7 +32,7 @@ Common issues and solutions when using Pake.
 ### Rust Version Error: "feature 'edition2024' is required"
 
 **Problem:**
-When building Pake or using the CLI, you encounter an error like:
+When building Bake or using the CLI, you encounter an error like:
 
 ```txt
 error: failed to parse manifest
@@ -44,7 +44,7 @@ Caused by:
 
 **Why This Happens:**
 
-Pake's dependencies require Rust edition2024 support, which is only available in Rust 1.85.0 or later. Specifically:
+Bake Engine's dependencies require Rust edition2024 support, which is only available in Rust 1.85.0 or later. Specifically:
 
 - The dependency chain includes: `tauri` → `image` → `moxcms` → `pxfm v0.1.25` (requires edition2024)
 - Rust edition2024 became stable in Rust 1.85.0 (released February 2025)
@@ -107,25 +107,25 @@ sudo apt-get install -y libayatana-appindicator3-dev
 
 **Problem:**
 On RPM-based distros (Fedora, RHEL, Oracle Linux, Rocky, AlmaLinux, openSUSE) a
-`.deb` package cannot be installed by the system package manager, and older Pake
+`.deb` package cannot be installed by the system package manager, and older Bake
 versions always built a `.deb` first.
 
 **Solution:**
 
-Pake now picks the default bundle target from `/etc/os-release`: RPM-based
+Bake now picks the default bundle target from `/etc/os-release`: RPM-based
 distros default to `rpm, appimage`, while Debian/Ubuntu keep `deb, appimage`. So
 the basic command already produces an installable package:
 
 ```bash
-pake https://github.com --name GitHub
+bake https://github.com --name GitHub
 sudo dnf install ./GitHub.rpm   # or: sudo rpm -i ./GitHub.rpm
 ```
 
 You can also choose the format explicitly at any time:
 
 ```bash
-pake https://github.com --name GitHub --targets rpm        # RPM package
-pake https://github.com --name GitHub --targets appimage   # portable AppImage
+bake https://github.com --name GitHub --targets rpm        # RPM package
+bake https://github.com --name GitHub --targets appimage   # portable AppImage
 ```
 
 When several targets build (the default), one format failing no longer aborts
@@ -171,10 +171,10 @@ gdk-pixbuf-query-loaders --update-cache
 
 **Solution 1: Automatic NO_STRIP Retry (Recommended)**
 
-Pake CLI now automatically retries AppImage builds with `NO_STRIP=1` when linuxdeploy fails to strip the binary. To skip the strip step from the very first attempt (or when scripting your own builds), set the variable manually:
+Bake CLI now automatically retries AppImage builds with `NO_STRIP=1` when linuxdeploy fails to strip the binary. To skip the strip step from the very first attempt (or when scripting your own builds), set the variable manually:
 
 ```bash
-NO_STRIP=1 pake https://example.com --name MyApp --targets appimage
+NO_STRIP=1 bake https://example.com --name MyApp --targets appimage
 ```
 
 This bypasses the library stripping process that often causes issues on certain Linux distributions.
@@ -210,7 +210,7 @@ Then try building again (you can still pre-set `NO_STRIP=1` if you prefer).
 DEB packages are more stable on Debian-based systems:
 
 ```bash
-pake https://example.com --name MyApp --targets deb
+bake https://example.com --name MyApp --targets deb
 ```
 
 **Solution 4: Use Docker (with FUSE access)**
@@ -222,7 +222,7 @@ docker run --rm --privileged \
   --device /dev/fuse \
   --security-opt apparmor=unconfined \
   -v $(pwd)/output:/output \
-  ghcr.io/tw93/pake:latest \
+  ghcr.io/lumotic-ca/bake-engine:latest \
   https://example.com --name MyApp --targets appimage
 ```
 
@@ -250,29 +250,29 @@ The AppImage builds successfully but crashes immediately at launch:
 "././/lib/webkit2gtk-4.1/WebKitNetworkProcess" (No such file or directory)
 ```
 
-This only affects AppImages built locally on a non-Debian distribution (Arch, Fedora, etc.). Pake's official AppImage releases are built in a Debian-based environment and are not affected.
+This only affects AppImages built locally on a non-Debian distribution (Arch, Fedora, etc.). Bake Engine's official AppImage releases are built in a Debian-based environment and are not affected.
 
 **Why This Happens:**
-This is an upstream Tauri bundler limitation ([tauri-apps/tauri#5292](https://github.com/tauri-apps/tauri/issues/5292)). When bundling, Tauri rewrites the absolute WebKit helper path baked into `libwebkit2gtk*.so` to a relative `././...` form, and copies the helper binaries based on the Debian library layout (`/usr/lib/<arch-triple>/webkit2gtk-4.1`). On Arch the helpers live in `/usr/lib/webkit2gtk-4.1` with no architecture triple, so the patched relative path points at a `lib/webkit2gtk-4.1` directory that does not exist inside the bundle, and `WebKitNetworkProcess` can never be found. Pake does not control this step: the AppDir layout and path patching are produced entirely by `tauri build`.
+This is an upstream Tauri bundler limitation ([tauri-apps/tauri#5292](https://github.com/tauri-apps/tauri/issues/5292)). When bundling, Tauri rewrites the absolute WebKit helper path baked into `libwebkit2gtk*.so` to a relative `././...` form, and copies the helper binaries based on the Debian library layout (`/usr/lib/<arch-triple>/webkit2gtk-4.1`). On Arch the helpers live in `/usr/lib/webkit2gtk-4.1` with no architecture triple, so the patched relative path points at a `lib/webkit2gtk-4.1` directory that does not exist inside the bundle, and `WebKitNetworkProcess` can never be found. Bake does not control this step: the AppDir layout and path patching are produced entirely by `tauri build`.
 
 **Solution 1: Use the Arch native package (recommended on Arch)**
 
 ```bash
-pake https://example.com --name MyApp --targets zst
+bake https://example.com --name MyApp --targets zst
 ```
 
 This produces a pacman package (`*.pkg.tar.zst`) that installs to system paths, so WebKit resolves its helper processes natively and there is no relocation problem. Install it with `sudo pacman -U MyApp-*.pkg.tar.zst`.
 
 **Solution 2: Build the AppImage in Docker (Debian-based)**
 
-Building inside Pake's Docker image matches the library layout the AppImage bundler expects:
+Building inside Bake Engine's Docker image matches the library layout the AppImage bundler expects:
 
 ```bash
 docker run --rm --privileged \
   --device /dev/fuse \
   --security-opt apparmor=unconfined \
   -v $(pwd)/output:/output \
-  ghcr.io/tw93/pake:latest \
+  ghcr.io/lumotic-ca/bake-engine:latest \
   https://example.com --name MyApp --targets appimage
 ```
 
@@ -294,7 +294,7 @@ mkdir -p lib && ln -s ../usr/lib/webkit2gtk-4.1 lib/webkit2gtk-4.1
 On some pure Wayland compositors, especially niri, the AppImage can open but page buttons cannot be clicked or keyboard input does not reach the webview.
 
 **Solution:**
-Pake automatically avoids the conservative WebKit rendering flags in niri sessions. To force the same native WebKit path manually, launch the app with:
+Bake automatically avoids the conservative WebKit rendering flags in niri sessions. To force the same native WebKit path manually, launch the app with:
 
 ```bash
 PAKE_LINUX_WEBKIT_SAFE_MODE=0 ./MyApp.AppImage
@@ -307,18 +307,18 @@ PAKE_LINUX_WEBKIT_SAFE_MODE=1 ./MyApp.AppImage
 ```
 
 **Why This Happens:**
-Pake normally enables WebKitGTK workarounds that help blank-window cases on Linux, but those same flags can make input and window controls unreliable on some Wayland compositors. The `PAKE_LINUX_WEBKIT_SAFE_MODE` variable lets you choose the safer rendering mode for your compositor.
+Bake normally enables WebKitGTK workarounds that help blank-window cases on Linux, but those same flags can make input and window controls unreliable on some Wayland compositors. The `PAKE_LINUX_WEBKIT_SAFE_MODE` variable lets you choose the safer rendering mode for your compositor.
 
 ---
 
 ### Linux: "cargo: command not found" After Installing Rust
 
 **Problem:**
-You installed Rust but Pake still reports "cargo: command not found".
+You installed Rust but Bake still reports "cargo: command not found".
 
 **Solution:**
 
-Pake CLI automatically reloads the Rust environment, but if issues persist:
+Bake CLI automatically reloads the Rust environment, but if issues persist:
 
 ```bash
 # Reload environment in current terminal
@@ -351,16 +351,16 @@ First-time installation on Windows can be slow due to:
 
 **Solution 1: Enable CN Mirror Explicitly**
 
-Pake CLI uses the official npm and Rust sources by default. If downloads are slow in China, opt in to CN mirrors:
+Bake CLI uses the official npm and Rust sources by default. If downloads are slow in China, opt in to CN mirrors:
 
 ```bash
 # macOS/Linux
-PAKE_USE_CN_MIRROR=1 pake https://github.com --name GitHub
+PAKE_USE_CN_MIRROR=1 bake https://github.com --name GitHub
 ```
 
 ```powershell
 # Windows PowerShell
-$env:PAKE_USE_CN_MIRROR="1"; pake https://github.com --name GitHub
+$env:PAKE_USE_CN_MIRROR="1"; bake https://github.com --name GitHub
 ```
 
 **Solution 2: Manual Installation**
@@ -368,14 +368,14 @@ $env:PAKE_USE_CN_MIRROR="1"; pake https://github.com --name GitHub
 If dependency installation still fails, manually install dependencies:
 
 ```bash
-# Navigate to pake-cli installation directory
-cd %LOCALAPPDATA%\pnpm\global\5\.pnpm\pake-cli@VERSION\node_modules\pake-cli
+# Navigate to bake-cli installation directory
+cd %LOCALAPPDATA%\pnpm\global\5\.pnpm\bake-cli@VERSION\node_modules\bake-cli
 
 # Install with CN mirror
 pnpm install --registry=https://registry.npmmirror.com
 
 # Then retry your build
-pake https://github.com --name GitHub
+bake https://github.com --name GitHub
 ```
 
 **Solution 3: Improve Network Speed**
@@ -436,7 +436,7 @@ This file is already in `.gitignore` and won't be committed.
 Specify custom dimensions when building:
 
 ```bash
-pake https://example.com --width 1200 --height 800
+bake https://example.com --width 1200 --height 800
 ```
 
 See [CLI Usage Guide](cli-usage.md#window-options) for all window options.
@@ -458,23 +458,23 @@ Ensure you're using the correct icon format for your platform:
 
 ```bash
 # macOS
-pake https://example.com --icon ./icon.icns
+bake https://example.com --icon ./icon.icns
 
 # Windows
-pake https://example.com --icon ./icon.ico
+bake https://example.com --icon ./icon.ico
 
 # Linux
-pake https://example.com --icon ./icon.png
+bake https://example.com --icon ./icon.png
 ```
 
-Pake can automatically convert icons, but providing the correct format is more reliable.
+Bake can automatically convert icons, but providing the correct format is more reliable.
 
 ---
 
 ### Website Features Not Working (Login, Upload, etc.)
 
 **Problem:**
-Some website features don't work in the Pake app.
+Some website features don't work in the Bake app.
 
 **Solution:**
 
@@ -483,16 +483,16 @@ This is usually due to web compatibility issues. Try:
 1. **Set custom User Agent:**
 
    ```bash
-   pake https://example.com --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+   bake https://example.com --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
    ```
 
 2. **Inject custom JavaScript:**
 
    ```bash
-   pake https://example.com --inject ./fix.js
+   bake https://example.com --inject ./fix.js
    ```
 
-   For pages that need periodic reloads, you can keep this behavior in a small injected script instead of adding a dedicated Pake option:
+   For pages that need periodic reloads, you can keep this behavior in a small injected script instead of adding a dedicated Bake option:
 
    ```javascript
    function isEditing(element) {
@@ -516,28 +516,28 @@ This is usually due to web compatibility issues. Try:
    Save it as `refresh.js` and package with:
 
    ```bash
-   pake https://news.ycombinator.com --name HackerNews --inject ./refresh.js
+   bake https://news.ycombinator.com --name HackerNews --inject ./refresh.js
    ```
 
 3. **Check if the site requires specific permissions** that may not be available in WebView
 
 4. **Be aware of embedded-webview sign-in limits**
 
-   Some authentication providers, especially Google, may block sign-in inside embedded webviews. Because Pake packages sites into a desktop webview, Google properties or sites that rely on Google OAuth may still fail to sign in even when `--new-window` or `--multi-window` is enabled. This is provider policy, not a packaging bug. In those cases, use the normal browser, a browser-installed app, or a native desktop client.
+   Some authentication providers, especially Google, may block sign-in inside embedded webviews. Because Bake packages sites into a desktop webview, Google properties or sites that rely on Google OAuth may still fail to sign in even when `--new-window` or `--multi-window` is enabled. This is provider policy, not a packaging bug. In those cases, use the normal browser, a browser-installed app, or a native desktop client.
 
-   On macOS specifically, sites that use **Sign in with Apple** in popup mode (e.g. Yelp, Upwork) may end on a blank window after you authenticate. To avoid a WebKit crash, Pake navigates auth URLs in the current window on macOS, which breaks the popup's callback to the original page. Sign in to those sites with a normal browser or a native app.
+   On macOS specifically, sites that use **Sign in with Apple** in popup mode (e.g. Yelp, Upwork) may end on a blank window after you authenticate. To avoid a WebKit crash, Bake navigates auth URLs in the current window on macOS, which breaks the popup's callback to the original page. Sign in to those sites with a normal browser or a native app.
 
 5. **WeChat Web login environment error**
 
    WeChat detects the WebView and writes a flag cookie that blocks subsequent logins. Add `--incognito` when packaging to bypass it, at the cost of requiring a QR scan on every launch:
 
    ```bash
-   pake https://wx.qq.com --name WeChat --incognito
+   bake https://wx.qq.com --name WeChat --incognito
    ```
 
 6. **Cloudflare or bot-verification loops forever**
 
-   Some sites (e.g. ChatGPT) put a Cloudflare challenge in front of the page. The system WebView, especially WebKitGTK on Linux, is often flagged by these challenges and loops without passing, even with a custom `--user-agent`. This is the challenge provider detecting a non-standard browser engine, not a Pake bug, and there is no reliable Pake-side workaround. Use the site in a regular browser or a native client when it gates behind such a check.
+   Some sites (e.g. ChatGPT) put a Cloudflare challenge in front of the page. The system WebView, especially WebKitGTK on Linux, is often flagged by these challenges and loops without passing, even with a custom `--user-agent`. This is the challenge provider detecting a non-standard browser engine, not a Bake bug, and there is no reliable Bake-side workaround. Use the site in a regular browser or a native client when it gates behind such a check.
 
 ---
 
@@ -548,7 +548,7 @@ The app spawns a WebKitWebProcess (Linux) or WebContent process (macOS) that use
 
 **Explanation:**
 
-The ~5MB number is the installer/app size on disk, not runtime memory. At runtime Pake renders through your system WebView (WebKitWebProcess on Linux, WKWebView on macOS), and that process's memory is governed by the engine and the page you load, not by Pake. A heavy SPA like Gemini, Slack, or ChatGPT uses a comparable amount opening in any WebKitGTK browser such as GNOME Web. Pake adds very little on top of the WebView, so there is no Pake-side setting that meaningfully lowers it. This is inherent to using the system WebView and is the trade-off for the small binary size.
+The ~5MB number is the installer/app size on disk, not runtime memory. At runtime Bake renders through your system WebView (WebKitWebProcess on Linux, WKWebView on macOS), and that process's memory is governed by the engine and the page you load, not by Bake. A heavy SPA like Gemini, Slack, or ChatGPT uses a comparable amount opening in any WebKitGTK browser such as GNOME Web. Bake adds very little on top of the WebView, so there is no Bake-side setting that meaningfully lowers it. This is inherent to using the system WebView and is the trade-off for the small binary size.
 
 ---
 
@@ -557,7 +557,7 @@ The ~5MB number is the installer/app size on disk, not runtime memory. At runtim
 ### Permission Denied When Installing Globally
 
 **Problem:**
-`npm install -g pake-cli` fails with permission errors.
+`npm install -g bake-cli` fails with permission errors.
 
 **Solution:**
 
@@ -565,16 +565,16 @@ Use one of these approaches:
 
 ```bash
 # Option 1: Use npx (no installation needed)
-npx pake-cli https://example.com
+npx bake-cli https://example.com
 
 # Option 2: Fix npm permissions
 npm config set prefix ~/.npm-global
 echo 'export PATH=~/.npm-global/bin:$PATH' >> ~/.bashrc
 source ~/.bashrc
-npm install -g pake-cli
+npm install -g bake-cli
 
 # Option 3: Use pnpm (recommended)
-pnpm install -g pake-cli
+pnpm install -g bake-cli
 ```
 
 ---
@@ -585,8 +585,8 @@ If your issue isn't covered here:
 
 1. Check the [CLI Usage Guide](cli-usage.md) for detailed parameter documentation
 2. See [Advanced Usage](advanced-usage.md) for prerequisites and system setup
-3. Search [existing GitHub issues](https://github.com/tw93/Pake/issues)
-4. [Open a new issue](https://github.com/tw93/Pake/issues/new) with:
+3. Search [existing GitHub issues](https://github.com/lumotic-ca/bake-engine/issues)
+4. [Open a new issue](https://github.com/lumotic-ca/bake-engine/issues/new) with:
    - Your OS and version
    - Node.js and Rust versions (`node --version`, `rustc --version`)
    - Complete error message

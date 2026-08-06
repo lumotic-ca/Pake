@@ -1,6 +1,8 @@
-## How to contribute to Pake
+## How to contribute to Bake Engine
 
-**Welcome to create [pull requests](https://github.com/tw93/Pake/compare/) for bugfix, new component, doc, example, suggestion and anything.**
+Bake Engine is based on [Pake](https://github.com/tw93/Pake) by [tw93](https://github.com/tw93).
+
+**Welcome to create [pull requests](https://github.com/lumotic-ca/bake-engine/compare/) for bugfix, new component, doc, example, suggestion and anything.**
 
 ## Branch Management
 
@@ -21,8 +23,8 @@ All development happens directly on `main`. Submit pull requests to `main`.
 
 ```bash
 # Clone the repository
-git clone https://github.com/tw93/Pake.git
-cd Pake
+git clone https://github.com/lumotic-ca/bake-engine.git
+cd bake-engine
 
 # Install dependencies
 pnpm install
@@ -81,7 +83,7 @@ This file is already in `.gitignore` and should not be committed to the reposito
 ### Common Build Issues
 
 - **Rust compilation errors**: Run `cargo clean` in `src-tauri/` directory
-- **`cargo` command not found after installation**: Pake CLI now reloads the Rust environment automatically, but if the issue persists reopen your terminal or run `source ~/.cargo/env` (macOS/Linux) / `call %USERPROFILE%\.cargo\env` (Windows) before retrying
+- **`cargo` command not found after installation**: Bake CLI now reloads the Rust environment automatically, but if the issue persists reopen your terminal or run `source ~/.cargo/env` (macOS/Linux) / `call %USERPROFILE%\.cargo\env` (Windows) before retrying
 - **Node dependency issues**: Delete `node_modules` and run `pnpm install`
 - **Permission errors on macOS**: Run `sudo xcode-select --reset`
 

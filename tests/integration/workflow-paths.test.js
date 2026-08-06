@@ -125,7 +125,7 @@ describe("Workflow path integration", () => {
   describe("Workflow artifact uploads", () => {
     it("should upload every Linux workflow package format", () => {
       const workflow = fs.readFileSync(
-        ".github/workflows/pake-cli.yaml",
+        ".github/workflows/bake-cli.yaml",
         "utf8",
       );
 

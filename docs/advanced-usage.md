@@ -2,7 +2,7 @@
 
 <h4 align="right"><strong>English</strong> | <a href="advanced-usage_CN.md">简体中文</a></h4>
 
-Customize Pake apps with style modifications, JavaScript injection, and container communication.
+Customize Bake apps with style modifications, JavaScript injection, and container communication.
 
 ## Style Customization
 
@@ -42,7 +42,7 @@ document.addEventListener("keydown", (e) => {
 
 ### Download Error Notifications
 
-Pake automatically provides user-friendly download error notifications:
+Bake automatically provides user-friendly download error notifications:
 
 **Features:**
 
@@ -78,7 +78,7 @@ The download system automatically handles:
 
 ## Container Communication
 
-Send messages between web content and Pake container.
+Send messages between web content and Bake container.
 
 **Web Side (JavaScript):**
 
@@ -123,18 +123,18 @@ Configure window properties in `pake.json`:
 Package local HTML/CSS/JS files:
 
 ```bash
-pake ./my-app/index.html --name my-static-app --use-local-file
+bake ./my-app/index.html --name my-static-app --use-local-file
 ```
 
-Requirements: Pake CLI >= 3.0.0
+Requirements: Bake CLI >= 3.0.0
 
 ## macOS Media Permissions
 
-By default, apps built with Pake do not request camera or microphone access. For sites that require these (for example, video conferencing or voice input), pass the relevant flags at build time:
+By default, apps built with Bake do not request camera or microphone access. For sites that require these (for example, video conferencing or voice input), pass the relevant flags at build time:
 
 ```bash
-pake https://chatgpt.com --name ChatGPT --microphone
-pake https://meet.google.com --name GoogleMeet --camera --microphone
+bake https://chatgpt.com --name ChatGPT --microphone
+bake https://meet.google.com --name GoogleMeet --camera --microphone
 ```
 
 - `--microphone` — grants microphone access (`com.apple.security.device.audio-input`)
@@ -147,23 +147,23 @@ macOS will prompt the user for permission on first use. Only add these flags for
 If you need separate apps for the same site, for example two Gmail accounts with different login state, build them with different app names:
 
 ```bash
-pake https://gmail.com --name "Gmail Work"
-pake https://gmail.com --name "Gmail Personal"
+bake https://gmail.com --name "Gmail Work"
+bake https://gmail.com --name "Gmail Personal"
 ```
 
-Pake now generates a different app identifier for each `URL + name` pair, so these apps can be installed as separate desktop apps instead of resolving to the same app.
+Bake now generates a different app identifier for each `URL + name` pair, so these apps can be installed as separate desktop apps instead of resolving to the same app.
 
-For advanced cases, Pake also supports a hidden `--identifier` option if you need to pin the bundle identifier explicitly:
+For advanced cases, Bake also supports a hidden `--identifier` option if you need to pin the bundle identifier explicitly:
 
 ```bash
-pake https://gmail.com --name "Gmail Work" --identifier com.example.gmail.work
+bake https://gmail.com --name "Gmail Work" --identifier com.example.gmail.work
 ```
 
 `--multi-instance` is different. It only allows multiple processes for the same packaged app, it does not create separate app identities.
 
 ## Project Structure
 
-Understanding Pake's codebase structure will help you navigate and contribute effectively:
+Understanding Bake Engine's codebase structure will help you navigate and contribute effectively:
 
 ```tree
 ├── bin/                    # CLI source code (TypeScript)
@@ -243,8 +243,8 @@ sudo apt install libdbus-1-dev \
 
 ```bash
 # Clone the repository
-git clone https://github.com/tw93/Pake.git
-cd Pake
+git clone https://github.com/lumotic-ca/bake-engine.git
+cd bake-engine
 
 # Install dependencies
 pnpm install
@@ -275,7 +275,7 @@ For CLI development with hot reloading, run:
 pnpm run cli:dev
 ```
 
-This script reads the configuration and packages the specified app in watch mode, with hot updates for `pake-cli` code changes.
+This script reads the configuration and packages the specified app in watch mode, with hot updates for `bake-cli` code changes.
 
 ### Testing Guide
 
@@ -341,4 +341,4 @@ If you only want the release workflow smoke test, run `node ./tests/release.js` 
 ## Links
 
 - [CLI Documentation](cli-usage.md)
-- [GitHub Discussions](https://github.com/tw93/Pake/discussions)
+- [GitHub Discussions](https://github.com/lumotic-ca/bake-engine/discussions)

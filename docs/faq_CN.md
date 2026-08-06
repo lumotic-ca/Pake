@@ -2,7 +2,7 @@
 
 <h4 align="right"><a href="faq.md">English</a> | <strong>简体中文</strong></h4>
 
-使用 Pake 时的常见问题和解决方案。
+使用 Bake 时的常见问题和解决方案。
 
 ## 目录
 
@@ -32,7 +32,7 @@
 ### Rust 版本错误:"feature 'edition2024' is required"
 
 **问题描述：**
-在构建 Pake 或使用 CLI 时，遇到如下错误：
+在构建 Bake 或使用 CLI 时，遇到如下错误：
 
 ```txt
 error: failed to parse manifest
@@ -44,7 +44,7 @@ Caused by:
 
 **原因分析：**
 
-Pake 的依赖项需要 Rust edition2024 支持，该特性仅在 Rust 1.85.0 或更高版本中可用。具体来说：
+Bake 的依赖项需要 Rust edition2024 支持，该特性仅在 Rust 1.85.0 或更高版本中可用。具体来说：
 
 - 依赖链包括：`tauri` → `image` → `moxcms` → `pxfm v0.1.25`（需要 edition2024）
 - Rust edition2024 在 Rust 1.85.0（2025 年 2 月发布）中成为稳定版
@@ -107,24 +107,24 @@ sudo apt-get install -y libayatana-appindicator3-dev
 
 **问题：**
 在 RPM 系发行版（Fedora、RHEL、Oracle Linux、Rocky、AlmaLinux、openSUSE）上，
-`.deb` 包无法被系统包管理器安装，而旧版本 Pake 总是先构建 `.deb`。
+`.deb` 包无法被系统包管理器安装，而旧版本 Bake 总是先构建 `.deb`。
 
 **解决方法：**
 
-Pake 现在会读取 `/etc/os-release` 来决定默认打包目标：RPM 系发行版默认使用
+Bake 现在会读取 `/etc/os-release` 来决定默认打包目标：RPM 系发行版默认使用
 `rpm, appimage`，Debian/Ubuntu 仍然是 `deb, appimage`。所以基础命令就能直接产出
 可安装的包：
 
 ```bash
-pake https://github.com --name GitHub
+bake https://github.com --name GitHub
 sudo dnf install ./GitHub.rpm   # 或：sudo rpm -i ./GitHub.rpm
 ```
 
 你也可以随时显式指定格式：
 
 ```bash
-pake https://github.com --name GitHub --targets rpm        # RPM 包
-pake https://github.com --name GitHub --targets appimage   # 便携 AppImage
+bake https://github.com --name GitHub --targets rpm        # RPM 包
+bake https://github.com --name GitHub --targets appimage   # 便携 AppImage
 ```
 
 默认会构建多个目标，此时单个格式失败不再中断其余格式：如果 `.rpm`/`.deb` 打包失败，
@@ -168,10 +168,10 @@ gdk-pixbuf-query-loaders --update-cache
 
 **解决方案 1：自动 NO_STRIP 重试（推荐）**
 
-Pake CLI 已在 linuxdeploy 剥离失败时自动使用 `NO_STRIP=1` 进行二次构建。如果你希望一开始就跳过剥离步骤（或在脚本中使用），可以手动设置该变量：
+Bake CLI 已在 linuxdeploy 剥离失败时自动使用 `NO_STRIP=1` 进行二次构建。如果你希望一开始就跳过剥离步骤（或在脚本中使用），可以手动设置该变量：
 
 ```bash
-NO_STRIP=1 pake https://example.com --name MyApp --targets appimage
+NO_STRIP=1 bake https://example.com --name MyApp --targets appimage
 ```
 
 这会绕过经常在某些 Linux 发行版上出现问题的库文件剥离过程。
@@ -207,7 +207,7 @@ sudo apt install -y \
 DEB 包在基于 Debian 的系统上更稳定：
 
 ```bash
-pake https://example.com --name MyApp --targets deb
+bake https://example.com --name MyApp --targets deb
 ```
 
 **解决方案 4：使用 Docker（需开放 FUSE）**
@@ -219,7 +219,7 @@ docker run --rm --privileged \
   --device /dev/fuse \
   --security-opt apparmor=unconfined \
   -v $(pwd)/output:/output \
-  ghcr.io/tw93/pake:latest \
+  ghcr.io/lumotic-ca/bake-engine:latest \
   https://example.com --name MyApp --targets appimage
 ```
 
@@ -247,29 +247,29 @@ AppImage 构建成功，但启动时立即崩溃：
 "././/lib/webkit2gtk-4.1/WebKitNetworkProcess" (No such file or directory)
 ```
 
-这只影响在非 Debian 发行版（Arch、Fedora 等）本地构建出来的 AppImage。Pake 官方发布的 AppImage 在基于 Debian 的环境中构建，不受影响。
+这只影响在非 Debian 发行版（Arch、Fedora 等）本地构建出来的 AppImage。Bake 官方发布的 AppImage 在基于 Debian 的环境中构建，不受影响。
 
 **原因：**
-这是 Tauri 打包器的上游限制（[tauri-apps/tauri#5292](https://github.com/tauri-apps/tauri/issues/5292)）。打包时 Tauri 会把编译进 `libwebkit2gtk*.so` 的 WebKit 辅助进程绝对路径改写成相对的 `././...` 形式，并按 Debian 的库布局（`/usr/lib/<架构三元组>/webkit2gtk-4.1`）复制这些辅助二进制。Arch 上 WebKit 位于 `/usr/lib/webkit2gtk-4.1`，没有架构三元组，于是改写后的相对路径指向了 bundle 内并不存在的 `lib/webkit2gtk-4.1` 目录，`WebKitNetworkProcess` 永远找不到。Pake 不参与这一步：AppDir 布局和路径改写完全由 `tauri build` 生成。
+这是 Tauri 打包器的上游限制（[tauri-apps/tauri#5292](https://github.com/tauri-apps/tauri/issues/5292)）。打包时 Tauri 会把编译进 `libwebkit2gtk*.so` 的 WebKit 辅助进程绝对路径改写成相对的 `././...` 形式，并按 Debian 的库布局（`/usr/lib/<架构三元组>/webkit2gtk-4.1`）复制这些辅助二进制。Arch 上 WebKit 位于 `/usr/lib/webkit2gtk-4.1`，没有架构三元组，于是改写后的相对路径指向了 bundle 内并不存在的 `lib/webkit2gtk-4.1` 目录，`WebKitNetworkProcess` 永远找不到。Bake 不参与这一步：AppDir 布局和路径改写完全由 `tauri build` 生成。
 
 **解决方案 1：使用 Arch 原生包（Arch 上推荐）**
 
 ```bash
-pake https://example.com --name MyApp --targets zst
+bake https://example.com --name MyApp --targets zst
 ```
 
 这会生成 pacman 包（`*.pkg.tar.zst`），安装到系统路径，WebKit 按系统原生路径解析辅助进程，不存在重定位问题。用 `sudo pacman -U MyApp-*.pkg.tar.zst` 安装。
 
 **解决方案 2：在 Docker（基于 Debian）中构建 AppImage**
 
-在 Pake 的 Docker 镜像中构建，库布局正好符合 AppImage 打包器的预期：
+在 Bake 的 Docker 镜像中构建，库布局正好符合 AppImage 打包器的预期：
 
 ```bash
 docker run --rm --privileged \
   --device /dev/fuse \
   --security-opt apparmor=unconfined \
   -v $(pwd)/output:/output \
-  ghcr.io/tw93/pake:latest \
+  ghcr.io/lumotic-ca/bake-engine:latest \
   https://example.com --name MyApp --targets appimage
 ```
 
@@ -291,7 +291,7 @@ mkdir -p lib && ln -s ../usr/lib/webkit2gtk-4.1 lib/webkit2gtk-4.1
 在某些纯 Wayland 合成器上，尤其是 niri，AppImage 可以打开，但页面按钮无法点击，键盘输入也无法进入 webview。
 
 **解决方案：**
-Pake 会在 niri 会话中自动避开保守的 WebKit 渲染参数。也可以手动强制使用原生 WebKit 渲染路径：
+Bake 会在 niri 会话中自动避开保守的 WebKit 渲染参数。也可以手动强制使用原生 WebKit 渲染路径：
 
 ```bash
 PAKE_LINUX_WEBKIT_SAFE_MODE=0 ./MyApp.AppImage
@@ -304,18 +304,18 @@ PAKE_LINUX_WEBKIT_SAFE_MODE=1 ./MyApp.AppImage
 ```
 
 **原因：**
-Pake 默认启用的 WebKitGTK workaround 可以缓解 Linux 白屏，但在部分 Wayland 合成器上，这些参数可能导致输入和窗口控件不可用。`PAKE_LINUX_WEBKIT_SAFE_MODE` 可以按当前合成器选择更合适的渲染模式。
+Bake 默认启用的 WebKitGTK workaround 可以缓解 Linux 白屏，但在部分 Wayland 合成器上，这些参数可能导致输入和窗口控件不可用。`PAKE_LINUX_WEBKIT_SAFE_MODE` 可以按当前合成器选择更合适的渲染模式。
 
 ---
 
 ### Linux:"cargo: command not found" 即使已安装 Rust
 
 **问题描述：**
-已安装 Rust 但 Pake 仍然提示 "cargo: command not found"。
+已安装 Rust 但 Bake 仍然提示 "cargo: command not found"。
 
 **解决方案：**
 
-Pake CLI 会自动重新加载 Rust 环境，但如果问题仍然存在：
+Bake CLI 会自动重新加载 Rust 环境，但如果问题仍然存在：
 
 ```bash
 # 在当前终端重新加载环境
@@ -348,16 +348,16 @@ Windows 首次安装可能较慢，原因包括：
 
 **解决方案 1：显式启用国内镜像**
 
-Pake CLI 默认使用官方 npm 和 Rust 源。如果在国内下载较慢，可以显式启用国内镜像：
+Bake CLI 默认使用官方 npm 和 Rust 源。如果在国内下载较慢，可以显式启用国内镜像：
 
 ```bash
 # macOS/Linux
-PAKE_USE_CN_MIRROR=1 pake https://github.com --name GitHub
+PAKE_USE_CN_MIRROR=1 bake https://github.com --name GitHub
 ```
 
 ```powershell
 # Windows PowerShell
-$env:PAKE_USE_CN_MIRROR="1"; pake https://github.com --name GitHub
+$env:PAKE_USE_CN_MIRROR="1"; bake https://github.com --name GitHub
 ```
 
 **解决方案 2：手动安装依赖**
@@ -365,14 +365,14 @@ $env:PAKE_USE_CN_MIRROR="1"; pake https://github.com --name GitHub
 如果依赖安装仍然失败，可手动安装依赖：
 
 ```bash
-# 进入 pake-cli 安装目录
-cd %LOCALAPPDATA%\pnpm\global\5\.pnpm\pake-cli@版本号\node_modules\pake-cli
+# 进入 bake-cli 安装目录
+cd %LOCALAPPDATA%\pnpm\global\5\.pnpm\bake-cli@版本号\node_modules\bake-cli
 
 # 使用国内镜像安装
 pnpm install --registry=https://registry.npmmirror.com
 
 # 然后重新构建
-pake https://github.com --name GitHub
+bake https://github.com --name GitHub
 ```
 
 **解决方案 3：改善网络环境**
@@ -433,7 +433,7 @@ EOF
 构建时指定自定义尺寸：
 
 ```bash
-pake https://example.com --width 1200 --height 800
+bake https://example.com --width 1200 --height 800
 ```
 
 查看 [CLI 使用指南](cli-usage_CN.md#窗口选项) 了解所有窗口选项。
@@ -455,23 +455,23 @@ pake https://example.com --width 1200 --height 800
 
 ```bash
 # macOS
-pake https://example.com --icon ./icon.icns
+bake https://example.com --icon ./icon.icns
 
 # Windows
-pake https://example.com --icon ./icon.ico
+bake https://example.com --icon ./icon.ico
 
 # Linux
-pake https://example.com --icon ./icon.png
+bake https://example.com --icon ./icon.png
 ```
 
-Pake 可以自动转换图标，但提供正确的格式更可靠。
+Bake 可以自动转换图标，但提供正确的格式更可靠。
 
 ---
 
 ### 网站功能不工作（登录、上传等）
 
 **问题描述：**
-某些网站功能在 Pake 应用中无法工作。
+某些网站功能在 Bake 应用中无法工作。
 
 **解决方案：**
 
@@ -480,16 +480,16 @@ Pake 可以自动转换图标，但提供正确的格式更可靠。
 1. **设置自定义 User Agent：**
 
    ```bash
-   pake https://example.com --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+   bake https://example.com --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
    ```
 
 2. **注入自定义 JavaScript：**
 
    ```bash
-   pake https://example.com --inject ./fix.js
+   bake https://example.com --inject ./fix.js
    ```
 
-   对于需要定时刷新的页面，建议把这类行为放在一个小的注入脚本里，而不是增加专门的 Pake 参数：
+   对于需要定时刷新的页面，建议把这类行为放在一个小的注入脚本里，而不是增加专门的 Bake 参数：
 
    ```javascript
    function isEditing(element) {
@@ -513,28 +513,28 @@ Pake 可以自动转换图标，但提供正确的格式更可靠。
    将其保存为 `refresh.js`，然后这样打包：
 
    ```bash
-   pake https://news.ycombinator.com --name HackerNews --inject ./refresh.js
+   bake https://news.ycombinator.com --name HackerNews --inject ./refresh.js
    ```
 
 3. **检查网站是否需要 WebView 中可能不可用的特定权限**
 
 4. **注意嵌入式 WebView 的登录限制**
 
-   某些认证提供方，尤其是 Google，可能会阻止在嵌入式 WebView 中完成登录。由于 Pake 是把网站包装进桌面 WebView，Google 自家站点或依赖 Google OAuth 的网站，即使启用了 `--new-window` 或 `--multi-window`，也仍然可能无法在应用内完成登录。这属于提供方策略限制，不是打包逻辑错误。遇到这种情况时，建议改用普通浏览器、浏览器安装版站点应用，或官方原生桌面客户端。
+   某些认证提供方，尤其是 Google，可能会阻止在嵌入式 WebView 中完成登录。由于 Bake 是把网站包装进桌面 WebView，Google 自家站点或依赖 Google OAuth 的网站，即使启用了 `--new-window` 或 `--multi-window`，也仍然可能无法在应用内完成登录。这属于提供方策略限制，不是打包逻辑错误。遇到这种情况时，建议改用普通浏览器、浏览器安装版站点应用，或官方原生桌面客户端。
 
-   在 macOS 上，使用 **Sign in with Apple**（弹窗模式）的站点（例如 Yelp、Upwork）可能在认证后停在白屏。为规避 WebKit 崩溃，Pake 在 macOS 上会把认证 URL 在当前窗口内跳转，这会打断弹窗回调原页面的流程。这类站点请改用普通浏览器或原生 App 登录。
+   在 macOS 上，使用 **Sign in with Apple**（弹窗模式）的站点（例如 Yelp、Upwork）可能在认证后停在白屏。为规避 WebKit 崩溃，Bake 在 macOS 上会把认证 URL 在当前窗口内跳转，这会打断弹窗回调原页面的流程。这类站点请改用普通浏览器或原生 App 登录。
 
 5. **微信 Web 版登录环境异常**
 
    微信检测到 WebView 后会写入标记 Cookie，导致后续持续被拦截。打包时加 `--incognito` 可解决，代价是每次启动都需要重新扫码登录：
 
    ```bash
-   pake https://wx.qq.com --name WeChat --incognito
+   bake https://wx.qq.com --name WeChat --incognito
    ```
 
 6. **Cloudflare 或人机验证一直循环**
 
-   某些站点（例如 ChatGPT）会在页面前加一层 Cloudflare 验证。系统 WebView，尤其是 Linux 上的 WebKitGTK，经常被这类验证判定为非标准浏览器而一直循环、无法通过，即使加了自定义 `--user-agent` 也无效。这是验证服务在识别浏览器引擎，不是 Pake 的 bug，Pake 侧没有可靠的绕过手段。遇到强制此类验证的站点，建议改用普通浏览器或官方原生客户端。
+   某些站点（例如 ChatGPT）会在页面前加一层 Cloudflare 验证。系统 WebView，尤其是 Linux 上的 WebKitGTK，经常被这类验证判定为非标准浏览器而一直循环、无法通过，即使加了自定义 `--user-agent` 也无效。这是验证服务在识别浏览器引擎，不是 Bake 的 bug，Bake 侧没有可靠的绕过手段。遇到强制此类验证的站点，建议改用普通浏览器或官方原生客户端。
 
 ---
 
@@ -545,7 +545,7 @@ Pake 可以自动转换图标，但提供正确的格式更可靠。
 
 **说明：**
 
-"约 5MB"指的是安装包/应用在磁盘上的体积，不是运行时内存。运行时 Pake 通过系统 WebView 渲染（Linux 上是 WebKitWebProcess，macOS 上是 WKWebView），这个进程的内存由引擎和你加载的页面决定，不由 Pake 控制。像 Gemini、Slack、ChatGPT 这类重型 SPA，用 GNOME Web 等任意 WebKitGTK 浏览器打开也会占用差不多的内存。Pake 在 WebView 之上几乎不增加额外开销，所以没有能显著降低它的 Pake 侧设置。这是使用系统 WebView 的固有代价，也是换取极小安装体积的取舍。
+"约 5MB"指的是安装包/应用在磁盘上的体积，不是运行时内存。运行时 Bake 通过系统 WebView 渲染（Linux 上是 WebKitWebProcess，macOS 上是 WKWebView），这个进程的内存由引擎和你加载的页面决定，不由 Bake 控制。像 Gemini、Slack、ChatGPT 这类重型 SPA，用 GNOME Web 等任意 WebKitGTK 浏览器打开也会占用差不多的内存。Bake 在 WebView 之上几乎不增加额外开销，所以没有能显著降低它的 Bake 侧设置。这是使用系统 WebView 的固有代价，也是换取极小安装体积的取舍。
 
 ---
 
@@ -554,7 +554,7 @@ Pake 可以自动转换图标，但提供正确的格式更可靠。
 ### 全局安装时权限被拒绝
 
 **问题描述：**
-`npm install -g pake-cli` 失败，提示权限错误。
+`npm install -g bake-cli` 失败，提示权限错误。
 
 **解决方案：**
 
@@ -562,16 +562,16 @@ Pake 可以自动转换图标，但提供正确的格式更可靠。
 
 ```bash
 # 方案 1：使用 npx（无需安装）
-npx pake-cli https://example.com
+npx bake-cli https://example.com
 
 # 方案 2：修复 npm 权限
 npm config set prefix ~/.npm-global
 echo 'export PATH=~/.npm-global/bin:$PATH' >> ~/.bashrc
 source ~/.bashrc
-npm install -g pake-cli
+npm install -g bake-cli
 
 # 方案 3：使用 pnpm（推荐）
-pnpm install -g pake-cli
+pnpm install -g bake-cli
 ```
 
 ---
@@ -582,8 +582,8 @@ pnpm install -g pake-cli
 
 1. 查看 [CLI 使用指南](cli-usage_CN.md) 了解详细参数文档
 2. 参阅 [高级用法](advanced-usage_CN.md) 了解前置条件和系统设置
-3. 搜索 [现有的 GitHub issues](https://github.com/tw93/Pake/issues)
-4. [提交新 issue](https://github.com/tw93/Pake/issues/new) 时请包含：
+3. 搜索 [现有的 GitHub issues](https://github.com/lumotic-ca/bake-engine/issues)
+4. [提交新 issue](https://github.com/lumotic-ca/bake-engine/issues/new) 时请包含：
    - 您的操作系统和版本
    - Node.js 和 Rust 版本（`node --version`、`rustc --version`）
    - 完整的错误信息
@@ -599,7 +599,7 @@ Can't detect any appindicator library
 ```
 
 **原因分析：**
-这个错误表示您的 Linux 系统缺少创建“系统托盘图标”所需的核心库 `libappindicator`。Pake 打包的应用支持系统托盘功能，因此该库是必需的。
+这个错误表示您的 Linux 系统缺少创建“系统托盘图标”所需的核心库 `libappindicator`。Bake 打包的应用支持系统托盘功能，因此该库是必需的。
 
 **解决方案：**
 您需要在您的 Linux 系统上安装这个缺失的开发库。

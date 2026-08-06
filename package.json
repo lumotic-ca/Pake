@@ -1,25 +1,26 @@
 {
-  "name": "pake-cli",
+  "name": "bake-cli",
   "version": "3.13.0",
-  "description": "🤱🏻 Turn any webpage into a desktop app with one command. 🤱🏻 一键打包网页生成轻量桌面应用。",
+  "description": "Turn any webpage into a desktop app with one command. Based on tw93/Pake.",
   "engines": {
     "node": ">=18.0.0"
   },
   "packageManager": "pnpm@10.26.2",
   "bin": {
-    "pake": "dist/cli.js"
+    "bake": "dist/cli.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tw93/Pake.git"
+    "url": "git+https://github.com/lumotic-ca/bake-engine.git"
   },
   "author": {
-    "name": "Tw93",
-    "email": "tw93@qq.com"
+    "name": "Lumotic",
+    "email": "cory@lumotic.ca"
   },
   "keywords": [
+    "bake",
+    "bake-cli",
     "pake",
-    "pake-cli",
     "rust",
     "tauri",
     "no-electron",

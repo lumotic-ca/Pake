@@ -63,7 +63,7 @@ fn apply_badge_label(app: &AppHandle, label: Option<&str>) -> Result<(), String>
 #[cfg(not(target_os = "macos"))]
 fn apply_badge_label(app: &AppHandle, label: Option<&str>) -> Result<(), String> {
     let window = app
-        .get_webview_window("pake")
+        .get_webview_window("bake")
         .ok_or("Main window not found")?;
     let count = label.and_then(|s| s.parse::<i64>().ok());
     window
@@ -194,7 +194,7 @@ pub fn set_dock_badge_label(app: AppHandle, label: Option<String>) -> Result<(),
 
 #[command]
 pub async fn update_theme_mode(app: AppHandle, mode: String) {
-    if let Some(window) = app.get_webview_window("pake") {
+    if let Some(window) = app.get_webview_window("bake") {
         let theme = if mode == "dark" {
             Theme::Dark
         } else {

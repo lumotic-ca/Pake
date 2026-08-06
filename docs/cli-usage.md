@@ -2,7 +2,7 @@
 
 <h4 align="right"><strong>English</strong> | <a href="cli-usage_CN.md">简体中文</a></h4>
 
-Complete command-line reference and basic usage for Pake CLI.
+Complete command-line reference and basic usage for Bake CLI.
 
 ## Installation
 
@@ -11,20 +11,20 @@ Ensure that your Node.js version is 22.0 or higher (e.g., 22.11.0). _Note: Older
 **Recommended (pnpm):**
 
 ```bash
-pnpm install -g pake-cli
+pnpm install -g bake-cli
 ```
 
 **Alternative (npm):**
 
 ```bash
-npm install -g pake-cli
+npm install -g bake-cli
 ```
 
 **If you encounter permission issues:**
 
 ```bash
 # Use npx to run without global installation
-npx pake-cli [url] [options]
+npx bake-cli [url] [options]
 
 # Or fix npm permissions permanently
 npm config set prefix ~/.npm-global
@@ -42,25 +42,25 @@ source ~/.bashrc
 
 ```bash
 # Basic usage - automatically fetches website icon
-pake https://github.com --name "GitHub"
+bake https://github.com --name "GitHub"
 
 # Advanced usage with custom options
-pake https://weekly.tw93.fun --name "Weekly" --icon https://cdn.tw93.fun/pake/weekly.icns --width 1200 --height 800 --hide-title-bar
+bake https://weekly.tw93.fun --name "Weekly" --icon https://cdn.tw93.fun/pake/weekly.icns --width 1200 --height 800 --hide-title-bar
 
 # Complete example with multiple options
-pake https://github.com --name "GitHub Desktop" --width 1400 --height 900 --show-system-tray --debug
+bake https://github.com --name "GitHub Desktop" --width 1400 --height 900 --show-system-tray --debug
 
 ```
 
 ## CLI Usage
 
 ```bash
-pake [url] [options]
+bake [url] [options]
 ```
 
 The packaged application will be located in the current working directory by default. The first packaging might take some time due to environment configuration. Please be patient.
 
-> **macOS Output**: On macOS, Pake creates DMG installers by default. To create `.app` bundles for testing (to avoid user interaction), set the environment variable `PAKE_CREATE_APP=1`. If you want Pake to install the app directly into `/Applications`, use `--install`, which builds an `.app`, copies it into `/Applications`, and removes the local bundle after a successful install.
+> **macOS Output**: On macOS, Bake creates DMG installers by default. To create `.app` bundles for testing (to avoid user interaction), set the environment variable `PAKE_CREATE_APP=1`. If you want Bake to install the app directly into `/Applications`, use `--install`, which builds an `.app`, copies it into `/Applications`, and removes the local bundle after a successful install.
 >
 > **Note**: Packaging requires the Rust environment. If Rust is not installed, you will be prompted for installation confirmation. In case of installation failure or timeout, you can [install it manually](https://www.rust-lang.org/tools/install).
 
@@ -70,7 +70,7 @@ The URL is the link to the web page you want to package or the path to a local H
 
 ### [options]
 
-Various options are available for customization. `pake --help` shows every supported CLI option. This page is the complete reference.
+Various options are available for customization. `bake --help` shows every supported CLI option. This page is the complete reference.
 
 | Option             | Description                                     | Example                                        |
 | ------------------ | ----------------------------------------------- | ---------------------------------------------- |
@@ -104,7 +104,7 @@ Specify the application name. If not provided, you will be prompted to enter it.
 
 #### [icon]
 
-**Optional parameter**: If not provided, Pake will automatically fetch the website's icon and convert to the appropriate format. For custom icons, visit [icon-icons](https://icon-icons.com) or [macOSicons](https://macosicons.com/#/).
+**Optional parameter**: If not provided, Bake will automatically fetch the website's icon and convert to the appropriate format. For custom icons, visit [icon-icons](https://icon-icons.com) or [macOSicons](https://macosicons.com/#/).
 
 Supports both local and remote files, automatically converts to platform-specific formats:
 
@@ -117,7 +117,7 @@ Supports both local and remote files, automatically converts to platform-specifi
 
 # Examples:
 # Without --icon parameter, auto-fetch website icon
-pake https://github.com --name GitHub
+bake https://github.com --name GitHub
 
 # With custom icons
 --icon ./my-icon.png
@@ -228,7 +228,7 @@ On Linux this goes through WebKitGTK, so whether a page renders dark also depend
 
 #### [disabled-web-shortcuts]
 
-Sets whether to disable web shortcuts in the original Pake container, defaults to `false`.
+Sets whether to disable web shortcuts in the original Bake container, defaults to `false`.
 
 ```shell
 --disabled-web-shortcuts
@@ -236,7 +236,7 @@ Sets whether to disable web shortcuts in the original Pake container, defaults t
 
 #### [enable-find]
 
-Enable Pake's in-page Find UI. Default is `false`. When enabled, users can press `Cmd/Ctrl+F` to open Find, `Cmd/Ctrl+G` to jump to the next match, and `Cmd/Ctrl+Shift+G` to jump to the previous match.
+Enable Bake Engine's in-page Find UI. Default is `false`. When enabled, users can press `Cmd/Ctrl+F` to open Find, `Cmd/Ctrl+G` to jump to the next match, and `Cmd/Ctrl+Shift+G` to jump to the previous match.
 
 ```shell
 --enable-find
@@ -244,7 +244,7 @@ Enable Pake's in-page Find UI. Default is `false`. When enabled, users can press
 
 #### [force-internal-navigation]
 
-Keeps every clicked link (even pointing to other domains) inside the Pake window instead of letting the OS open an external browser or helper. Default is `false`.
+Keeps every clicked link (even pointing to other domains) inside the Bake window instead of letting the OS open an external browser or helper. Default is `false`.
 
 ```shell
 --force-internal-navigation
@@ -266,7 +266,7 @@ Set a regex pattern to determine which URLs should be considered internal (opene
 
 #### [safe-domain]
 
-A simpler way to keep trusted domains and their subdomains inside the app. This is useful for workspace callbacks and enterprise SSO flows, for example Slack plus Okta. Pake compiles this list into `internal_url_regex`; if `--internal-url-regex` is also set, the explicit regex wins.
+A simpler way to keep trusted domains and their subdomains inside the app. This is useful for workspace callbacks and enterprise SSO flows, for example Slack plus Okta. Bake compiles this list into `internal_url_regex`; if `--internal-url-regex` is also set, the explicit regex wins.
 
 `--safe-domain` matches URL hosts only, not arbitrary path or query text.
 
@@ -334,16 +334,16 @@ Specify the build target architecture or format:
 **Note for Linux ARM64**:
 
 - Cross-compilation requires additional setup. Install `gcc-aarch64-linux-gnu` and configure environment variables for cross-compilation.
-- ARM64 support enables Pake apps to run on ARM-based Linux devices, including Linux phones (postmarketOS, Ubuntu Touch), Raspberry Pi, and other ARM64 Linux systems.
+- ARM64 support enables Bake apps to run on ARM-based Linux devices, including Linux phones (postmarketOS, Ubuntu Touch), Raspberry Pi, and other ARM64 Linux systems.
 - Use `--target appimage-arm64` for portable ARM64 applications that work across different ARM64 Linux distributions.
-- Use `--targets zst` on Arch Linux based distributions to produce a `.pkg.tar.zst` package directly. Pake follows Tauri's AUR packaging guidance by building the Linux package payload first, then emitting Arch package metadata and zstd-compressed output. Requires `binutils` (for `ar`) and `libarchive` (for `bsdtar`).
+- Use `--targets zst` on Arch Linux based distributions to produce a `.pkg.tar.zst` package directly. Bake follows Tauri's AUR packaging guidance by building the Linux package payload first, then emitting Arch package metadata and zstd-compressed output. Requires `binutils` (for `ar`) and `libarchive` (for `bsdtar`).
 
 #### [no-bundle]
 
 Skip packaging and output only the compiled executable. Linux only. Useful on RPM-based distros (Fedora, RHEL, Oracle Linux, etc.) where the native bundler can abort during the packaging stage, so you still get a runnable binary.
 
 ```shell
-pake https://github.com --name GitHub --no-bundle
+bake https://github.com --name GitHub --no-bundle
 ```
 
 The raw executable is copied to the current directory as `<name>-binary`. On platforms other than Linux this flag is ignored.
@@ -393,7 +393,7 @@ Start the application minimized to system tray instead of showing the window. Mu
 --start-to-tray
 
 # Example: Start hidden to tray (must use with --show-system-tray)
-pake https://github.com --name GitHub --show-system-tray --start-to-tray
+bake https://github.com --name GitHub --show-system-tray --start-to-tray
 ```
 
 **Note**: Double-click the tray icon to show/hide the window. If used without `--show-system-tray`, this option is ignored.
@@ -428,7 +428,7 @@ This option adds necessary HTTP headers (`Cross-Origin-Opener-Policy: same-origi
 --wasm
 
 # Example: Package a Flutter Web app with WASM support
-pake https://flutter.dev --name FlutterApp --wasm
+bake https://flutter.dev --name FlutterApp --wasm
 ```
 
 #### [enable-drag-drop]
@@ -439,7 +439,7 @@ Enable native drag and drop functionality within the application. Default is `fa
 --enable-drag-drop
 
 # Example: Package an app that requires drag-drop functionality
-pake https://planka.example.com --name PlankApp --enable-drag-drop
+bake https://planka.example.com --name PlankApp --enable-drag-drop
 ```
 
 #### [keep-binary]
@@ -450,7 +450,7 @@ Keep the raw binary file alongside the installer. Default is `false`. When enabl
 --keep-binary
 
 # Example: Package app with both installer and standalone binary
-pake https://github.com --name GitHub --keep-binary
+bake https://github.com --name GitHub --keep-binary
 ```
 
 **Output**: Creates both installer and standalone executable (`AppName-binary` on Unix, `AppName.exe` on Windows).
@@ -467,13 +467,13 @@ Turn on rapid build mode (app only, no dmg/deb/msi), good for debugging. Default
 
 Install the built macOS app directly into `/Applications`. Default is `false`.
 
-This option is macOS-only and is intended for local development or quick testing. When enabled, Pake builds an `.app` bundle, copies it into `/Applications`, replaces any existing app with the same name, and removes the local bundle after a successful install. If the install fails, the local `.app` is kept in the current working directory.
+This option is macOS-only and is intended for local development or quick testing. When enabled, Bake builds an `.app` bundle, copies it into `/Applications`, replaces any existing app with the same name, and removes the local bundle after a successful install. If the install fails, the local `.app` is kept in the current working directory.
 
 ```shell
 --install
 
 # Example: Build and install directly to /Applications
-pake https://github.com --name GitHub --install
+bake https://github.com --name GitHub --install
 ```
 
 #### [multi-instance]
@@ -484,7 +484,7 @@ Allow the packaged app to run more than one instance at the same time. Default i
 --multi-instance
 
 # Example: Allow multiple chat windows
-pake https://chat.example.com --name ChatApp --multi-instance
+bake https://chat.example.com --name ChatApp --multi-instance
 ```
 
 #### [multi-window]
@@ -504,7 +504,7 @@ This can improve popup-based authentication flows, but it cannot bypass provider
 --multi-window
 
 # Example: Keep one process but open multiple windows
-pake https://chat.example.com --name ChatApp --multi-window
+bake https://chat.example.com --name ChatApp --multi-window
 ```
 
 #### [installer-language]
@@ -517,13 +517,13 @@ Set the Windows Installer language. Options include `zh-CN`, `ja-JP`, More at [T
 
 #### [use-local-file]
 
-Enable recursive copying. When the URL is a local file path, enabling this option will copy the folder containing the file specified in the URL, as well as all sub-files, to the Pake static folder. This is disabled by default.
+Enable recursive copying. When the URL is a local file path, enabling this option will copy the folder containing the file specified in the URL, as well as all sub-files, to the Bake static folder. This is disabled by default.
 
 ```shell
 --use-local-file
 
 # Basic static file packaging
-pake ./my-app/index.html --name "my-app" --use-local-file
+bake ./my-app/index.html --name "my-app" --use-local-file
 ```
 
 #### [inject]
@@ -585,12 +585,12 @@ After completing the above steps, your application should be successfully packag
 ## Docker
 
 ```shell
-# Run the Pake CLI via Docker (AppImage builds need FUSE access)
+# Run the Bake CLI via Docker (AppImage builds need FUSE access)
 docker run --rm --privileged \
     --device /dev/fuse \
     --security-opt apparmor=unconfined \
     -v YOUR_DIR:/output \
-    ghcr.io/tw93/pake \
+    ghcr.io/lumotic-ca/bake-engine \
     <arguments>
 
 # For example:
@@ -598,6 +598,6 @@ docker run --rm --privileged \
     --device /dev/fuse \
     --security-opt apparmor=unconfined \
     -v ./packages:/output \
-    ghcr.io/tw93/pake \
+    ghcr.io/lumotic-ca/bake-engine \
     https://example.com --name myapp --icon ./icon.png --targets appimage
 ```

@@ -24,14 +24,14 @@
     let wasInBody = false;
     let monitorId = null;
 
-    if (!document.getElementById("pake-fullscreen-style")) {
+    if (!document.getElementById("bake-fullscreen-style")) {
       const styleEl = document.createElement("style");
-      styleEl.id = "pake-fullscreen-style";
+      styleEl.id = "bake-fullscreen-style";
       styleEl.textContent = `
-      body.pake-fullscreen-active {
+      body.bake-fullscreen-active {
         overflow: hidden !important;
       }
-      .pake-fullscreen-element {
+      .bake-fullscreen-element {
         position: fixed !important;
         top: 0 !important;
         left: 0 !important;
@@ -45,7 +45,7 @@
         background: #000 !important;
         object-fit: contain !important;
       }
-      .pake-fullscreen-element video {
+      .bake-fullscreen-element video {
         width: 100% !important;
         height: 100% !important;
         object-fit: contain !important;
@@ -129,8 +129,8 @@
         originalNextSibling = targetElement.nextSibling;
       }
 
-      targetElement.classList.add("pake-fullscreen-element");
-      document.body.classList.add("pake-fullscreen-active");
+      targetElement.classList.add("bake-fullscreen-element");
+      document.body.classList.add("bake-fullscreen-active");
 
       if (!wasInBody) {
         document.body.appendChild(targetElement);
@@ -162,8 +162,8 @@
       const exitingElement = fullscreenElement;
       const targetElement = actualFullscreenElement;
 
-      targetElement.classList.remove("pake-fullscreen-element");
-      document.body.classList.remove("pake-fullscreen-active");
+      targetElement.classList.remove("bake-fullscreen-element");
+      document.body.classList.remove("bake-fullscreen-active");
 
       if (originalStyles) {
         Object.keys(originalStyles).forEach((key) => {

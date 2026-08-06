@@ -2,7 +2,7 @@
 
 <h4 align="right"><strong><a href="advanced-usage.md">English</a></strong> | 简体中文</h4>
 
-通过样式修改、JavaScript 注入和容器通信等方式自定义 Pake 应用。
+通过样式修改、JavaScript 注入和容器通信等方式自定义 Bake 应用。
 
 ## 样式自定义
 
@@ -42,7 +42,7 @@ document.addEventListener("keydown", (e) => {
 
 ### 下载错误通知
 
-Pake 自动提供用户友好的下载错误通知：
+Bake 自动提供用户友好的下载错误通知：
 
 **功能特性：**
 
@@ -78,7 +78,7 @@ if (window.Notification && Notification.permission === "default") {
 
 ## 容器通信
 
-在网页内容和 Pake 容器之间发送消息。
+在网页内容和 Bake 容器之间发送消息。
 
 **网页端（JavaScript）：**
 
@@ -123,18 +123,18 @@ fn handle_scroll(scroll_y: f64, scroll_x: f64) {
 打包本地 HTML/CSS/JS 文件：
 
 ```bash
-pake ./my-app/index.html --name my-static-app --use-local-file
+bake ./my-app/index.html --name my-static-app --use-local-file
 ```
 
-要求：Pake CLI >= 3.0.0
+要求：Bake CLI >= 3.0.0
 
 ## macOS 摄像头与麦克风权限
 
-Pake 构建的应用默认不申请摄像头或麦克风权限。对于需要这些权限的站点（例如视频会议或语音输入），在构建时传入对应的标志：
+Bake 构建的应用默认不申请摄像头或麦克风权限。对于需要这些权限的站点（例如视频会议或语音输入），在构建时传入对应的标志：
 
 ```bash
-pake https://chatgpt.com --name ChatGPT --microphone
-pake https://meet.google.com --name GoogleMeet --camera --microphone
+bake https://chatgpt.com --name ChatGPT --microphone
+bake https://meet.google.com --name GoogleMeet --camera --microphone
 ```
 
 - `--microphone` — 申请麦克风权限（`com.apple.security.device.audio-input`）
@@ -147,23 +147,23 @@ macOS 会在首次使用时向用户弹出权限确认对话框。请仅在确�
 如果你需要为同一个站点生成多个彼此独立的应用，例如两个不同登录态的 Gmail，可以直接使用不同的应用名称进行构建：
 
 ```bash
-pake https://gmail.com --name "Gmail Work"
-pake https://gmail.com --name "Gmail Personal"
+bake https://gmail.com --name "Gmail Work"
+bake https://gmail.com --name "Gmail Personal"
 ```
 
-Pake 现在会基于 `URL + name` 生成不同的应用标识，因此这两个应用会被当作两个独立桌面应用安装，而不是落到同一个应用上。
+Bake 现在会基于 `URL + name` 生成不同的应用标识，因此这两个应用会被当作两个独立桌面应用安装，而不是落到同一个应用上。
 
-对于需要固定 bundle identifier 的高级场景，Pake 也支持一个隐藏参数 `--identifier`：
+对于需要固定 bundle identifier 的高级场景，Bake 也支持一个隐藏参数 `--identifier`：
 
 ```bash
-pake https://gmail.com --name "Gmail Work" --identifier com.example.gmail.work
+bake https://gmail.com --name "Gmail Work" --identifier com.example.gmail.work
 ```
 
 `--multi-instance` 和这个能力不同，它只是允许同一个已打包应用启动多个进程，并不会创建多个独立应用身份。
 
 ## 项目结构
 
-了解 Pake 的代码库结构将帮助您有效地进行导航和贡献：
+了解 Bake 的代码库结构将帮助您有效地进行导航和贡献：
 
 ```tree
 ├── bin/                    # CLI 源代码 (TypeScript)
@@ -243,8 +243,8 @@ sudo apt install libdbus-1-dev \
 
 ```bash
 # 克隆仓库
-git clone https://github.com/tw93/Pake.git
-cd Pake
+git clone https://github.com/lumotic-ca/bake-engine.git
+cd bake-engine
 
 # 安装依赖
 pnpm install
@@ -275,7 +275,7 @@ pnpm run dev
 pnpm run cli:dev
 ```
 
-此脚本会读取上述配置并使用 watch 模式打包指定的应用，对 `pake-cli` 代码修改可实时热更新。
+此脚本会读取上述配置并使用 watch 模式打包指定的应用，对 `bake-cli` 代码修改可实时热更新。
 
 ### 测试指南
 
@@ -341,4 +341,4 @@ node ./tests/release.js
 ## 链接
 
 - [CLI 文档](cli-usage_CN.md)
-- [GitHub 讨论区](https://github.com/tw93/Pake/discussions)
+- [GitHub 讨论区](https://github.com/lumotic-ca/bake-engine/discussions)
